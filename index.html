@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="view-transition" content="same-origin" />
+  <title>TrustPay – Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=BBH+Bartle&family=BBH+Hegarty&family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&family=Zalando+Sans+SemiExpanded:ital,wght@0,200..900;1,200..900&display=swap"
+    rel="stylesheet">
+  <meta name="description"
+    content="Payway: Modern payment experiences that are secure from the first click to final confirmation.">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,900;1,900&family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #f0efed;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle paper grain */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.028;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    /* ══════════════════════════════
+   NAV
+══════════════════════════════ */
+    nav {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 52px;
+      background: rgba(235, 235, 235, 0.92);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      position: relative;
+      z-index: 50;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #111;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 26px;
+      height: 26px;
+      background: #F97316;
+      flex-shrink: 0;
+      clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #444;
+      text-decoration: none;
+      transition: color .2s;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: #F97316;
+    }
+
+    .has-arrow::after {
+      content: " ▾";
+      font-size: 0.68rem;
+      opacity: .55;
+    }
+
+    .nav-right {
+      width: 120px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #444;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .theme-toggle:hover {
+      background: rgba(0, 0, 0, 0.05);
+      color: #F97316;
+    }
+
+    .theme-toggle svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Dark Theme */
+    body.dark {
+      background: #121212;
+      color: #eaeaea;
+    }
+
+    body.dark nav {
+      background: rgba(18, 18, 18, 0.92);
+      border-bottom-color: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Universal Dark Text Overrides */
+    body.dark h1,
+    body.dark h2,
+    body.dark h3,
+    body.dark h4,
+    body.dark h5,
+    body.dark h6,
+    body.dark p:not(.white-text):not(.tp-footer-note),
+    body.dark span:not(.logo-icon):not(.nav-logo-icon):not(.caret):not(.white-text):not(.hl-orange):not(.hl-black):not(.c-main):not(.c-sub):not(.tp-amount),
+    body.dark li,
+    body.dark td,
+    body.dark th {
+      color: #eaeaea !important;
+    }
+
+    body.dark .hl-orange {
+      color: #f05a28 !important;
+    }
+
+    body.dark .hl-black {
+      color: #eaeaea !important;
+    }
+
+    body.dark .card,
+    body.dark .stat-card,
+    body.dark .feature-card,
+    body.dark .pricing-card,
+    body.dark .history-card,
+    body.dark .account-switcher,
+    body.dark .reward-pill,
+    body.dark .plan-card {
+      background: #1e1e1e !important;
+      border-color: #333 !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    body.dark .inno-card h4,
+    body.dark .inno-card p {
+      color: #333 !important;
+    }
+
+    body.dark .logo {
+      color: #f3f4f6;
+    }
+
+    body.dark .nav-links a {
+      color: #d1d5db;
+    }
+
+    body.dark .nav-links a:hover {
+      color: #F97316;
+    }
+
+    body.dark .theme-toggle {
+      color: #d1d5db;
+    }
+
+    body.dark .theme-toggle:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #F97316;
+    }
+
+    /* ══════════════════════════════
+   HERO WRAPPER
+══════════════════════════════ */
+    .hero {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: calc(100vh - 72px);
+      padding: 20px 52px 52px;
+      overflow: hidden;
+    }
+
+    /* ══════════════════════════════
+   CARD CLUSTER  (left column)
+══════════════════════════════ */
+    .cluster-wrap {
+      position: relative;
+      flex: 0 0 auto;
+      width: 580px;
+      height: 560px;
+    }
+
+    /* ─── Base card shell ─── */
+    .card {
+      position: absolute;
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      /* shared glass base */
+      backdrop-filter: blur(18px) saturate(1.6);
+      -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    }
+
+    /* highlight sheen on every card */
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg,
+          rgba(255, 255, 255, 0.52) 0%,
+          rgba(255, 255, 255, 0.12) 38%,
+          transparent 65%);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* rim glow */
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border-top: 1.5px solid rgba(255, 255, 255, 0.70);
+      border-left: 1.5px solid rgba(255, 255, 255, 0.50);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      border-right: 1px solid rgba(0, 0, 0, 0.08);
+      pointer-events: none;
+      z-index: 11;
+    }
+
+    /* ─── CARD 1: PayPal (yellow) ─── */
+    .c-paypal {
+      width: 200px;
+      height: 125px;
+      padding: 14px 16px;
+      background: linear-gradient(145deg,
+          rgba(245, 204, 42, 0.82) 0%,
+          rgba(240, 190, 30, 0.68) 100%);
+      backdrop-filter: blur(20px) saturate(1.8) brightness(1.05);
+      -webkit-backdrop-filter: blur(20px) saturate(1.8) brightness(1.05);
+      box-shadow:
+        0 30px 55px rgba(0, 0, 0, 0.20),
+        0 8px 18px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 240, 100, 0.75),
+        inset 0 -1px 0 rgba(160, 110, 0, 0.12),
+        0 0 0 1px rgba(255, 220, 60, 0.22);
+      top: 24px;
+      left: 12px;
+      transform: rotate(-18deg);
+      z-index: 5;
+      justify-content: space-between;
+    }
+
+    /* big watermark text on paypal */
+    .c-paypal .wm {
+      position: absolute;
+      bottom: -10px;
+      right: -4px;
+      font-size: 58px;
+      font-weight: 900;
+      color: rgba(224, 168, 0, 0.38);
+      line-height: 1;
+      letter-spacing: -2px;
+      pointer-events: none;
+      z-index: 1;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* ─── CARD 2: G Pay (liquid-glass / white translucent) ─── */
+    .c-gpay {
+      width: 186px;
+      height: 116px;
+      padding: 14px 16px;
+      /* liquid glass base */
+      background:
+        linear-gradient(145deg,
+          rgba(255, 255, 255, 0.82) 0%,
+          rgba(235, 238, 245, 0.60) 50%,
+          rgba(210, 218, 235, 0.45) 100%);
+      backdrop-filter: blur(28px) saturate(1.8);
+      -webkit-backdrop-filter: blur(28px) saturate(1.8);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.16),
+        0 6px 14px rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+        0 0 0 1px rgba(180, 180, 200, 0.25);
+      top: 38px;
+      left: 184px;
+      transform: rotate(-10deg);
+      z-index: 4;
+      justify-content: space-between;
+    }
+
+    /* extra liquid sheen on gpay */
+    .c-gpay::before {
+      background: linear-gradient(135deg,
+          rgba(255, 255, 255, 0.92) 0%,
+          rgba(255, 255, 255, 0.30) 30%,
+          rgba(200, 210, 240, 0.10) 60%,
+          transparent 80%);
+    }
+
+    /* liquid depth bands */
+    .c-gpay .liquid-bands {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background:
+        linear-gradient(200deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.55) 28%,
+          rgba(200, 215, 255, 0.15) 42%,
+          rgba(255, 255, 255, 0) 60%,
+          rgba(220, 230, 255, 0.20) 78%,
+          rgba(255, 255, 255, 0.05) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* subtle prismatic edge */
+    .c-gpay .prism {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow:
+        inset 2px 0 4px rgba(100, 140, 255, 0.15),
+        inset -2px 0 4px rgba(255, 100, 60, 0.10),
+        inset 0 2px 4px rgba(255, 255, 255, 0.60),
+        inset 0 -1px 3px rgba(0, 0, 50, 0.08);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .c-gpay .wm {
+      position: absolute;
+      bottom: -14px;
+      right: -8px;
+      font-size: 62px;
+      font-weight: 900;
+      color: rgba(90, 110, 180, 0.09);
+      line-height: 1;
+      letter-spacing: -2px;
+      pointer-events: none;
+      z-index: 1;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* ─── CARD 3: Apple Pay (jet black) ─── */
+    .c-apple {
+      width: 195px;
+      height: 122px;
+      padding: 14px 16px;
+      background: linear-gradient(145deg,
+          rgba(30, 30, 32, 0.88) 0%,
+          rgba(14, 14, 16, 0.78) 100%);
+      backdrop-filter: blur(24px) saturate(1.4) brightness(0.95);
+      -webkit-backdrop-filter: blur(24px) saturate(1.4) brightness(0.95);
+      box-shadow:
+        0 22px 46px rgba(0, 0, 0, 0.32),
+        0 8px 16px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.40),
+        0 0 0 1px rgba(255, 255, 255, 0.06);
+      top: 144px;
+      left: 56px;
+      transform: rotate(-8deg);
+      z-index: 6;
+      justify-content: space-between;
+    }
+
+    .c-apple::before {
+      background: linear-gradient(130deg,
+          rgba(255, 255, 255, 0.55) 0%,
+          rgba(255, 255, 255, 0.06) 30%,
+          transparent 55%);
+    }
+
+    .c-apple .wm {
+      position: absolute;
+      bottom: -10px;
+      right: -6px;
+      font-size: 60px;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.07);
+      line-height: 1;
+      letter-spacing: -2px;
+      pointer-events: none;
+      z-index: 1;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* ─── CARD 4: Link (vivid green) ─── */
+    .c-link {
+      width: 205px;
+      height: 128px;
+      padding: 16px 18px;
+      background: linear-gradient(145deg,
+          rgba(29, 184, 115, 0.80) 0%,
+          rgba(0, 168, 107, 0.70) 50%,
+          rgba(0, 153, 96, 0.65) 100%);
+      backdrop-filter: blur(22px) saturate(1.7) brightness(1.04);
+      -webkit-backdrop-filter: blur(22px) saturate(1.7) brightness(1.04);
+      box-shadow:
+        0 28px 54px rgba(0, 0, 0, 0.20),
+        0 10px 18px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(80, 255, 160, 0.50),
+        inset 0 -1px 0 rgba(0, 60, 30, 0.18),
+        0 0 0 1px rgba(60, 230, 140, 0.18);
+      top: 290px;
+      left: 24px;
+      transform: rotate(-5deg);
+      z-index: 7;
+      justify-content: space-between;
+    }
+
+    .c-link::before {
+      background: linear-gradient(135deg,
+          rgba(255, 255, 255, 0.38) 0%,
+          rgba(255, 255, 255, 0.05) 40%,
+          transparent 65%);
+    }
+
+    .c-link .wm {
+      position: absolute;
+      bottom: -10px;
+      right: -2px;
+      font-size: 58px;
+      font-weight: 900;
+      color: rgba(0, 80, 40, 0.22);
+      line-height: 1;
+      letter-spacing: -2px;
+      pointer-events: none;
+      z-index: 1;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* ─── CARD 5: Visa (royal blue, most prominent) ─── */
+    .c-visa {
+      width: 245px;
+      height: 153px;
+      padding: 18px 20px;
+      background: linear-gradient(148deg,
+          rgba(38, 96, 232, 0.85) 0%,
+          rgba(26, 79, 214, 0.75) 40%,
+          rgba(18, 64, 184, 0.70) 100%);
+      backdrop-filter: blur(26px) saturate(1.9) brightness(1.06);
+      -webkit-backdrop-filter: blur(26px) saturate(1.9) brightness(1.06);
+      box-shadow:
+        0 36px 72px rgba(26, 70, 210, 0.40),
+        0 14px 26px rgba(0, 0, 0, 0.26),
+        inset 0 1px 0 rgba(140, 180, 255, 0.65),
+        inset 0 -1px 0 rgba(0, 0, 80, 0.22),
+        0 0 0 1px rgba(80, 130, 255, 0.22);
+      top: 182px;
+      left: 218px;
+      transform: rotate(3deg);
+      z-index: 9;
+      justify-content: space-between;
+    }
+
+    .c-visa .wm {
+      position: absolute;
+      bottom: -12px;
+      right: -6px;
+      font-size: 72px;
+      font-weight: 900;
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.09);
+      line-height: 1;
+      letter-spacing: 2px;
+      pointer-events: none;
+      z-index: 1;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* blue bloom beneath visa */
+    .c-visa .bloom {
+      position: absolute;
+      bottom: -22px;
+      left: 15%;
+      right: 15%;
+      height: 28px;
+      background: rgba(26, 86, 220, 0.28);
+      filter: blur(22px);
+      pointer-events: none;
+      z-index: 0;
+      border-radius: 50%;
+    }
+
+    /* ─── CARD 6: Discover (white/silver) ─── */
+    .c-discover {
+      width: 195px;
+      height: 122px;
+      padding: 14px 16px;
+      background: linear-gradient(145deg,
+          rgba(248, 248, 252, 0.78) 0%,
+          rgba(228, 228, 236, 0.62) 100%);
+      backdrop-filter: blur(22px) saturate(1.5) brightness(1.08);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5) brightness(1.08);
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.14),
+        0 6px 12px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+        0 0 0 1px rgba(200, 200, 220, 0.30);
+      top: 200px;
+      left: 368px;
+      transform: rotate(6deg);
+      z-index: 8;
+      justify-content: space-between;
+    }
+
+    .c-discover::before {
+      background: linear-gradient(130deg,
+          rgba(255, 255, 255, 0.90) 0%,
+          rgba(255, 255, 255, 0.20) 35%,
+          transparent 60%);
+    }
+
+    /* ══════════════════════════════
+   CARD INNER ELEMENTS
+══════════════════════════════ */
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    /* Label */
+    .label-tag {
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      line-height: 1;
+    }
+
+    /* EMV Chip */
+    .emv-chip {
+      width: 30px;
+      height: 23px;
+      border-radius: 5px;
+      background: linear-gradient(145deg, #e8c84a 0%, #c79e20 100%);
+      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255, 240, 100, 0.6), 0 1px 3px rgba(0, 0, 0, 0.20);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .emv-chip::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1.2px solid rgba(160, 120, 10, 0.40);
+      border-radius: 3px;
+    }
+
+    .emv-chip::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 2px;
+      right: 2px;
+      height: 1px;
+      background: rgba(150, 110, 5, 0.35);
+      transform: translateY(-50%);
+    }
+
+    .emv-chip .chip-v {
+      position: absolute;
+      left: 50%;
+      top: 2px;
+      bottom: 2px;
+      width: 1px;
+      background: rgba(150, 110, 5, 0.30);
+      transform: translateX(-50%);
+    }
+
+    /* NFC icon */
+    .nfc-icon {
+      width: 18px;
+      height: 18px;
+      opacity: 0.55;
+    }
+
+    /* Discover orange disc */
+    .disc-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f05a28 0%, #ff7b44 100%);
+      box-shadow: 0 3px 10px rgba(240, 90, 40, 0.38);
+      flex-shrink: 0;
+    }
+
+    /* Link brand icon */
+    .link-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .link-dot-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .link-dot-inner {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    /* ══════════════════════════════
+   FLOATING ICONS — positioned
+   relative to .hero (not cluster)
+══════════════════════════════ */
+    /* CURSOR — lower-left, near card cluster */
+    .float-cursor {
+      position: absolute;
+      bottom: 160px;
+      left: 390px;
+      z-index: 20;
+      filter: drop-shadow(2px 4px 12px rgba(0, 0, 0, 0.32));
+      transform: rotate(0deg);
+    }
+
+    /* ══════════════════════════════
+   HERO TEXT  (right column)
+══════════════════════════════ */
+    .hero-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-left: 50px;
+      padding-right: 40px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .headline {
+      line-height: 0.90;
+      margin-bottom: 22px;
+    }
+
+    .headline span {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: clamp(100px, 10.5vw, 180px);
+      letter-spacing: -3px;
+      display: block;
+    }
+
+    .hl-black {
+      color: #111;
+      font-style: normal;
+    }
+
+    .hl-orange {
+      color: #f05a28;
+      font-style: italic;
+    }
+
+    .subtitle {
+      font-family: 'Zalando Sans Expanded', 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 400;
+      color: #555;
+      line-height: 1.65;
+      max-width: 335px;
+      margin-bottom: 28px;
+    }
+
+    /* ══ CLAY CTA BUTTON ══ */
+    .cta-pill {
+      display: flex;
+      height: 60px;
+      width: 296px;
+      border-radius: 18px;
+      overflow: visible;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      position: relative;
+      filter:
+        drop-shadow(0 2px 0px rgba(0, 0, 0, 0.28)) drop-shadow(0 4px 0px rgba(0, 0, 0, 0.16)) drop-shadow(0 8px 0px rgba(0, 0, 0, 0.09)) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.18));
+      transition: filter 0.18s ease, transform 0.18s ease;
+    }
+
+    .cta-pill:hover {
+      transform: translateY(-3px);
+      filter:
+        drop-shadow(0 4px 0px rgba(0, 0, 0, 0.28)) drop-shadow(0 8px 0px rgba(0, 0, 0, 0.16)) drop-shadow(0 14px 0px rgba(0, 0, 0, 0.09)) drop-shadow(0 20px 22px rgba(0, 0, 0, 0.18));
+    }
+
+    .cta-pill:active {
+      transform: translateY(2px);
+      filter:
+        drop-shadow(0 1px 0px rgba(0, 0, 0, 0.28)) drop-shadow(0 2px 0px rgba(0, 0, 0, 0.12)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.14));
+    }
+
+    .cta-label {
+      flex: 1;
+      background: linear-gradient(170deg, #2e2e2e 0%, #1a1a1a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.2px;
+      border-radius: 18px 0 0 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+    }
+
+    .cta-label::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 12px;
+      right: 12px;
+      height: 44%;
+      border-radius: 0 0 50% 50%;
+      background: rgba(255, 255, 255, 0.07);
+      pointer-events: none;
+    }
+
+    .cta-arrow {
+      width: 60px;
+      background: linear-gradient(160deg, #ff7040 0%, #f05a28 50%, #d94c1f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 0 18px 18px 0;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 160, 100, 0.55),
+        inset 0 -2px 0 rgba(140, 40, 0, 0.30),
+        inset 2px 0 0 rgba(255, 120, 70, 0.20);
+    }
+
+    .cta-arrow::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 4px;
+      right: 4px;
+      height: 44%;
+      border-radius: 0 0 50% 50%;
+      background: rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+    }
+
+    /* ══════════════════════════════
+   FLOAT ANIMATIONS
+══════════════════════════════ */
+    @keyframes f1 {
+
+      0%,
+      100% {
+        transform: rotate(-18deg) translateY(0)
+      }
+
+      50% {
+        transform: rotate(-18deg) translateY(-13px)
+      }
+    }
+
+    @keyframes f2 {
+
+      0%,
+      100% {
+        transform: rotate(-10deg) translateY(0)
+      }
+
+      50% {
+        transform: rotate(-10deg) translateY(-10px)
+      }
+    }
+
+    @keyframes f3 {
+
+      0%,
+      100% {
+        transform: rotate(-8deg) translateY(0)
+      }
+
+      50% {
+        transform: rotate(-8deg) translateY(-11px)
+      }
+    }
+
+    @keyframes f4 {
+
+      0%,
+      100% {
+        transform: rotate(-5deg) translateY(0)
+      }
+
+      50% {
+        transform: rotate(-5deg) translateY(-14px)
+      }
+    }
+
+    @keyframes f5 {
+
+      0%,
+      100% {
+        transform: rotate(3deg) translateY(0)
+      }
+
+      50% {
+        transform: rotate(3deg) translateY(-12px)
+      }
+    }
+
+    @keyframes f6 {
+
+      0%,
+      100% {
+        transform: rotate(6deg) translateY(0)
+      }
+
+      50% {
+        transform: rotate(6deg) translateY(-9px)
+      }
+    }
+
+    .c-paypal {
+      animation: f1 4.2s ease-in-out infinite;
+    }
+
+    .c-gpay {
+      animation: f2 4.9s ease-in-out infinite 0.5s;
+    }
+
+    .c-apple {
+      animation: f3 5.2s ease-in-out infinite 0.8s;
+    }
+
+    .c-link {
+      animation: f4 4.5s ease-in-out infinite 1.1s;
+    }
+
+    .c-visa {
+      animation: f5 5.0s ease-in-out infinite 0.2s;
+    }
+
+    .c-discover {
+      animation: f6 4.4s ease-in-out infinite 0.6s;
+    }
+
+    .btn-login {
+      padding: 8px 16px;
+      background: #f05a28;
+      color: white !important;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.3s;
+    }
+
+    .btn-login:hover {
+      background: #e04e22;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <a href="Trustpay dash.html" class="logo">
+      <span class="logo-icon"></span>
+      TrustPay
+    </a>
+    <!-- Navigation links removed for landing page -->
+    <div class="nav-right" style="gap: 20px; width: auto; display: flex; align-items: center;">
+      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Theme">
+        <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+      <a href="trustpay_login_v12.html" class="btn-login" style="text-decoration:none">Log in</a>
+    </div>
+  </nav>
+
+  <!-- ══ HERO ══ -->
+  <section class="hero">
+
+
+
+    <!-- CARD CLUSTER -->
+    <div class="cluster-wrap">
+
+      <!-- CURSOR — beside card cluster -->
+      <div class="float-cursor" aria-hidden="true">
+        <svg width="46" height="56" viewBox="0 0 46 56" fill="none">
+          <defs>
+            <filter id="cs" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="2" dy="4" stdDeviation="5" flood-color="rgba(0,0,0,0.30)" />
+            </filter>
+          </defs>
+          <!-- cursor body -->
+          <path d="M6 4 L6 42 L16 30 L24 48 L30 45 L22 27 L38 27 Z" fill="white" stroke="rgba(0,0,0,0.22)"
+            stroke-width="2" stroke-linejoin="round" filter="url(#cs)" />
+          <!-- inner highlight -->
+          <path d="M9 9 L9 35 L17 25 L24 41 L27 39 L20 23 L33 23 Z" fill="rgba(255,255,255,0.5)" stroke="none" />
+        </svg>
+      </div>
+
+      <!-- CARD 1: PayPal -->
+      <div class="card c-paypal">
+        <div class="wm" aria-hidden="true">Pay</div>
+        <div class="card-top" style="position:relative;z-index:5;">
+          <span class="label-tag" style="color:#1a73e8; opacity:0.75;">Digital Wallet</span>
+          <!-- paypal wordmark top right -->
+          <svg width="58" height="14" viewBox="0 0 58 14" fill="none" style="opacity:0.65;">
+            <text x="0" y="12" font-family="Inter,sans-serif" font-size="12" font-weight="800" fill="#003087">Pay</text>
+            <text x="22" y="12" font-family="Inter,sans-serif" font-size="12" font-weight="800"
+              fill="#009cde">Pal</text>
+          </svg>
+        </div>
+        <div class="card-bottom" style="position:relative;z-index:5; align-items:flex-end;">
+          <span
+            style="font-size:26px; font-weight:900; color:#003087; letter-spacing:-0.5px; line-height:1;">PayPal</span>
+        </div>
+      </div>
+
+      <!-- CARD 2: G Pay — liquid glass -->
+      <div class="card c-gpay">
+        <div class="liquid-bands" aria-hidden="true"></div>
+        <div class="prism" aria-hidden="true"></div>
+        <div class="wm" aria-hidden="true" style="color:rgba(60,80,180,0.07);">GPay</div>
+        <div class="card-top" style="position:relative;z-index:5;">
+          <!-- G logo -->
+          <div style="display:flex;align-items:center;gap:8px;">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+              <circle cx="11" cy="11" r="11" fill="rgba(255,255,255,0.70)" />
+              <text x="4" y="16" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#4285F4">G</text>
+            </svg>
+            <span style="font-size:16px; font-weight:700; color:#202124; letter-spacing:-0.3px;">Pay</span>
+          </div>
+          <span class="label-tag" style="color:rgba(60,60,80,0.55);">Digital Wallets</span>
+        </div>
+        <div class="card-bottom" style="position:relative;z-index:5;">
+          <!-- multicolor G Pay dots row -->
+          <div style="display:flex;gap:3px;align-items:center;">
+            <div style="width:7px;height:7px;border-radius:50%;background:#4285F4;"></div>
+            <div style="width:7px;height:7px;border-radius:50%;background:#EA4335;"></div>
+            <div style="width:7px;height:7px;border-radius:50%;background:#FBBC05;"></div>
+            <div style="width:7px;height:7px;border-radius:50%;background:#34A853;"></div>
+          </div>
+          <!-- nfc waves -->
+          <svg width="22" height="20" viewBox="0 0 22 20" fill="none" style="opacity:0.40;">
+            <path d="M3 10 Q6 3 11 3 Q16 3 19 10 Q16 17 11 17 Q6 17 3 10Z" stroke="#202124" stroke-width="1.5"
+              fill="none" />
+            <path d="M7 10 Q9 6 11 6 Q13 6 15 10 Q13 14 11 14 Q9 14 7 10Z" stroke="#202124" stroke-width="1.5"
+              fill="none" />
+            <circle cx="11" cy="10" r="2" fill="#202124" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- CARD 3: Apple Pay -->
+      <div class="card c-apple">
+        <div class="wm" aria-hidden="true">A</div>
+        <div class="card-top" style="position:relative;z-index:5;">
+          <span class="label-tag" style="color:rgba(255,255,255,0.38);">Digital Wallets</span>
+        </div>
+        <div class="card-bottom" style="position:relative;z-index:5; align-items:center; gap:8px;">
+          <!-- Apple logo -->
+          <svg width="18" height="22" viewBox="0 0 18 22" fill="none">
+            <path
+              d="M14.5 11.5c-.02-2.35 1.92-3.48 2-3.54-1.09-1.59-2.78-1.81-3.38-1.83-1.44-.15-2.82.85-3.55.85-.73 0-1.85-.83-3.04-.81C4.6 6.19 2.8 7.2 1.81 8.82c-2 3.46-.51 8.58 1.43 11.39.96 1.38 2.09 2.92 3.58 2.86 1.44-.06 1.98-.93 3.72-.93 1.74 0 2.24.93 3.76.90 1.55-.03 2.53-1.40 3.47-2.79 1.1-1.60 1.55-3.15 1.58-3.23-.04-.01-3.04-1.16-3.05-4.62z"
+              fill="rgba(255,255,255,0.88)" />
+            <path
+              d="M12.14 3.63c.80-.97 1.33-2.31 1.18-3.66-1.14.05-2.52.76-3.34 1.72-.74.85-1.38 2.21-1.20 3.51 1.27.10 2.57-.65 3.36-1.57z"
+              fill="rgba(255,255,255,0.88)" />
+          </svg>
+          <span style="font-size:20px; font-weight:700; color:#fff; letter-spacing:-0.3px;">Pay</span>
+        </div>
+      </div>
+
+      <!-- CARD 4: Link -->
+      <div class="card c-link">
+        <div class="wm" aria-hidden="true">Link</div>
+        <div class="card-top" style="position:relative;z-index:5;">
+          <div class="link-brand">
+            <div class="link-dot-circle">
+              <div class="link-dot-inner"></div>
+            </div>
+            <span style="font-size:17px; font-weight:800; color:#fff; letter-spacing:-0.4px;">link</span>
+          </div>
+          <span class="label-tag" style="color:rgba(255,255,255,0.60);">Cards</span>
+        </div>
+        <div class="card-bottom" style="position:relative;z-index:5;">
+          <!-- card type chips -->
+          <div style="display:flex;gap:5px;">
+            <div
+              style="background:rgba(255,255,255,0.20);border:1px solid rgba(255,255,255,0.30);border-radius:4px;padding:2px 7px;font-size:9px;color:#fff;font-weight:600;">
+              Visa</div>
+            <div
+              style="background:rgba(255,255,255,0.20);border:1px solid rgba(255,255,255,0.30);border-radius:4px;padding:2px 7px;font-size:9px;color:#fff;font-weight:600;">
+              MC</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 5: Visa -->
+      <div class="card c-visa">
+        <div class="bloom" aria-hidden="true"></div>
+        <div class="wm" aria-hidden="true">VISA</div>
+        <div class="card-top" style="position:relative;z-index:5;align-items:flex-start;">
+          <div class="emv-chip">
+            <div class="chip-v"></div>
+          </div>
+          <!-- NFC -->
+          <svg class="nfc-icon" viewBox="0 0 20 20" fill="none">
+            <path d="M7 10C7 8.34 8.34 7 10 7" stroke="rgba(255,255,255,0.7)" stroke-width="1.8"
+              stroke-linecap="round" />
+            <path d="M4 10C4 6.69 6.69 4 10 4" stroke="rgba(255,255,255,0.7)" stroke-width="1.8"
+              stroke-linecap="round" />
+            <path d="M1 10C1 5.03 5.03 1 10 1" stroke="rgba(255,255,255,0.7)" stroke-width="1.8"
+              stroke-linecap="round" />
+            <circle cx="10.5" cy="13" r="2" fill="rgba(255,255,255,0.75)" />
+          </svg>
+        </div>
+        <div class="card-bottom" style="position:relative;z-index:5; justify-content:flex-end;">
+          <span
+            style="font-size:30px; font-weight:900; font-style:italic; color:rgba(255,255,255,0.95); letter-spacing:2px; font-family:'Inter',sans-serif; text-shadow:0 0 20px rgba(255,255,255,0.2);">VISA</span>
+        </div>
+      </div>
+
+      <!-- CARD 6: Discover -->
+      <div class="card c-discover">
+        <div class="card-top" style="position:relative;z-index:5;">
+          <span style="font-size:14px; font-weight:800; color:#1a1a1a; letter-spacing:0.5px;">DISCOVER</span>
+        </div>
+        <div class="card-bottom" style="position:relative;z-index:5; justify-content:flex-end;">
+          <div class="disc-circle"></div>
+        </div>
+      </div>
+
+    </div><!-- /cluster-wrap -->
+
+    <!-- HERO TEXT -->
+    <div class="hero-text">
+      <div class="headline">
+        <span class="hl-black">Payments</span>
+        <span class="hl-black">that feel</span>
+        <span class="hl-orange">dependable</span>
+      </div>
+      <p class="subtitle">
+        Designed for modern payment experiences that feel<br>
+        dependable from the first click to final confirmation.
+      </p>
+      <a href="trustpay_login_v12.html" style="text-decoration:none;">
+        <button class="cta-pill" aria-label="Get started">
+          <div class="cta-label">Get started</div>
+          <div class="cta-arrow">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M4 10h12M10 4l6 6-6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </div>
+        </button>
+      </a>
+    </div>
+
+  </section>
+  <script>
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      var isDark = document.body.classList.contains('dark');
+      localStorage.setItem('trustpay_theme', isDark ? 'dark' : 'light');
+      document.getElementById('theme-icon-moon').style.display = isDark ? 'none' : 'block';
+      document.getElementById('theme-icon-sun').style.display = isDark ? 'block' : 'none';
+    }
+
+    (function () {
+      var savedTheme = localStorage.getItem('trustpay_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.body.classList.add('dark');
+        var moon = document.getElementById('theme-icon-moon');
+        var sun = document.getElementById('theme-icon-sun');
+        if (moon) moon.style.display = 'none';
+        if (sun) sun.style.display = 'block';
+      }
+    })();
+  </script>
+  <script src="chatbot.js"></script>
+</body>
+
+</html>

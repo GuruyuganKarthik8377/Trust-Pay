@@ -1,0 +1,2723 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="view-transition" content="same-origin" />
+    <title>Payway – Payments</title>
+    <meta name="description" content="Send, receive, and scan payments with Payway.">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,900;1,900&family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #f0efed;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* paper grain */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+            opacity: 0.028;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* ══ NAV ══ */
+        nav {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 52px;
+            background: rgba(235, 235, 235, 0.92);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            position: relative;
+            z-index: 50;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: #111;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 26px;
+            height: 26px;
+            background: #F97316;
+            flex-shrink: 0;
+            clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #444;
+            text-decoration: none;
+            transition: color .2s;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover {
+            color: #F97316;
+        }
+
+        .has-arrow::after {
+            content: " ▾";
+            font-size: 0.68rem;
+            opacity: .55;
+        }
+
+        .nav-right {
+            width: 120px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: #F97316;
+        }
+
+        .theme-toggle svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .btn-logout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            color: #444;
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s;
+            margin-left: 8px;
+        }
+
+        .btn-logout:hover {
+            background: rgba(220, 38, 38, 0.1);
+            color: #dc2626;
+        }
+
+        .btn-logout svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Receiver Mode UI Redesign */
+        .receiver-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .receiver-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+        }
+
+        .rc-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+            padding-bottom: 16px;
+        }
+
+        .rc-amount-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .rc-amount {
+            font-size: 32px;
+            font-weight: 900;
+            color: #10B981;
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+
+        .rc-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: #D97706;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .badge-completed {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .badge-expired {
+            background: rgba(107, 114, 128, 0.1);
+            color: #4B5563;
+            border: 1px solid rgba(107, 114, 128, 0.2);
+        }
+
+        .rc-middle {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .rc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .rc-label {
+            color: #6B7280;
+            font-weight: 500;
+        }
+
+        .rc-value {
+            color: #111827;
+            font-weight: 600;
+        }
+
+        .rc-restriction {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #F3F4F6;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            border: 1px solid #E5E7EB;
+        }
+
+        .rc-restriction svg {
+            color: #6B7280;
+        }
+
+        .rc-timer {
+            font-family: monospace;
+            font-weight: 700;
+            color: #EF4444;
+            background: rgba(239, 68, 68, 0.1);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .rc-bottom {
+            display: flex;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .rc-btn {
+            flex: 1;
+            padding: 12px 0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .rc-btn-primary {
+            background: #10B981;
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        .rc-btn-primary:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .rc-btn-secondary {
+            background: transparent;
+            color: #EF4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .rc-btn-secondary:hover {
+            background: rgba(239, 68, 68, 0.05);
+            border-color: #EF4444;
+        }
+
+        .rc-btn-tertiary {
+            flex: 0.5;
+            background: transparent;
+            color: #6B7280;
+        }
+
+        .rc-btn-tertiary:hover {
+            color: #374151;
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .rc-empty {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .rc-empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .rc-empty-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .rc-empty-sub {
+            font-size: 14px;
+            color: #6B7280;
+        }
+
+        .usage-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .usage-modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .usage-modal {
+            background: #fff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            transform: translateY(20px);
+            transition: transform 0.25s;
+        }
+
+        .usage-modal-overlay.active .usage-modal {
+            transform: translateY(0);
+        }
+
+        .um-header {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #111;
+            text-align: center;
+        }
+
+        .um-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .um-opt-btn {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .um-opt-btn:hover {
+            border-color: #f05a28;
+            color: #f05a28;
+            background: rgba(240, 90, 40, 0.05);
+        }
+
+        .um-cancel {
+            width: 100%;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: #888;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .um-error {
+            background: #FEF2F2;
+            color: #B91C1C;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 16px;
+            display: none;
+            border: 1px solid #FCA5A5;
+        }
+
+        /* Dark Theme overrides for Receiver Cards */
+        body.dark .receiver-card {
+            background: #1e1e1e;
+            border-color: #333;
+        }
+
+        body.dark .rc-label {
+            color: #9CA3AF;
+        }
+
+        body.dark .rc-value {
+            color: #F3F4F6;
+        }
+
+        body.dark .rc-top {
+            border-bottom-color: #333;
+        }
+
+        body.dark .rc-empty-title {
+            color: #f3f4f6;
+        }
+
+        body.dark .rc-restriction {
+            background: #374151;
+            color: #F3F4F6;
+            border-color: #4B5563;
+        }
+
+        body.dark .usage-modal {
+            background: #1e1e1e;
+        }
+
+        body.dark .um-header {
+            color: #eaeaea;
+        }
+
+        body.dark .um-opt-btn {
+            background: #2a2a2a;
+            border-color: #444;
+            color: #eaeaea;
+        }
+
+        /* Dark Theme */
+        body.dark {
+            background: #121212;
+            color: #eaeaea;
+        }
+
+        body.dark nav {
+            background: rgba(18, 18, 18, 0.92);
+            border-bottom-color: rgba(255, 255, 255, 0.06);
+        }
+
+        /* Universal Dark Text Overrides */
+        body.dark h1,
+        body.dark h2,
+        body.dark h3,
+        body.dark h4,
+        body.dark h5,
+        body.dark h6,
+        body.dark p:not(.white-text):not(.tp-footer-note),
+        body.dark span:not(.logo-icon):not(.nav-logo-icon):not(.caret):not(.white-text):not(.hl-orange):not(.hl-black):not(.c-main):not(.c-sub):not(.tp-amount),
+        body.dark li,
+        body.dark td,
+        body.dark th {
+            color: #eaeaea !important;
+        }
+
+        body.dark .hl-orange {
+            color: #f05a28 !important;
+        }
+
+        body.dark .hl-black {
+            color: #eaeaea !important;
+        }
+
+        body.dark .card,
+        body.dark .stat-card,
+        body.dark .feature-card,
+        body.dark .pricing-card,
+        body.dark .history-card,
+        body.dark .account-switcher,
+        body.dark .reward-pill,
+        body.dark .plan-card {
+            background: #1e1e1e !important;
+            border-color: #333 !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+        }
+
+        body.dark .inno-card h4,
+        body.dark .inno-card p {
+            color: #333 !important;
+        }
+
+        body.dark .logo {
+            color: #f3f4f6;
+        }
+
+        body.dark .nav-links a {
+            color: #d1d5db;
+        }
+
+        body.dark .nav-links a:hover {
+            color: #F97316;
+        }
+
+        body.dark .theme-toggle {
+            color: #d1d5db;
+        }
+
+        body.dark .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #F97316;
+        }
+
+        body.dark .btn-logout {
+            color: #d1d5db;
+        }
+
+        body.dark .btn-logout:hover {
+            background: rgba(220, 38, 38, 0.15);
+            color: #ef4444;
+        }
+
+        /* ══ PAGE CONTENT ══ */
+        .page-wrap {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 28px 24px 60px;
+        }
+
+        .page-title {
+            font-size: 36px;
+            font-weight: 900;
+            color: #0e0e0e;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 28px;
+        }
+
+        /* ══ TAB BAR ══ */
+        .tab-bar {
+            display: flex;
+            background: rgba(0, 0, 0, 0.06);
+            border-radius: 16px;
+            padding: 4px;
+            margin-bottom: 32px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 10px 0;
+            border: none;
+            background: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn.active {
+            background: #f05a28;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(240, 90, 40, 0.35);
+        }
+
+        .tab-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ══════════════════════════════
+       SEND TAB
+    ══════════════════════════════ */
+        .section-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-label h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #222;
+        }
+
+        .section-label a {
+            font-size: 13px;
+            font-weight: 600;
+            color: #f05a28;
+            text-decoration: none;
+        }
+
+        /* Contacts strip */
+        .contacts-strip {
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 8px;
+            margin-bottom: 28px;
+        }
+
+        .contact-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            flex: 1;
+            max-width: 80px;
+            transition: transform 0.2s;
+        }
+
+        .contact-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .contact-item.selected .contact-avatar {
+            box-shadow: 0 0 0 3px #f05a28, 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .contact-avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            position: relative;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+            transition: box-shadow 0.2s;
+        }
+
+        .online-dot {
+            position: absolute;
+            bottom: 1px;
+            right: 1px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #30d158;
+            border: 2px solid #f0efed;
+        }
+
+        .contact-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .contact-amount {
+            font-size: 10px;
+            color: #888;
+        }
+
+        .contact-add .contact-avatar {
+            background: #fff;
+            border: 2px dashed rgba(0, 0, 0, 0.15);
+            color: #f05a28;
+            font-size: 24px;
+            font-weight: 400;
+        }
+
+        /* Search bar */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #e8e7e5;
+            border-radius: 14px;
+            height: 52px;
+            padding: 0 18px;
+            margin-bottom: 28px;
+            gap: 12px;
+            transition: box-shadow 0.2s;
+        }
+
+        .search-bar:focus-within {
+            box-shadow: 0 0 0 2px rgba(240, 90, 40, 0.35);
+        }
+
+        .search-bar svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            color: #aaa;
+        }
+
+        .search-bar input {
+            flex: 1;
+            border: none;
+            background: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            color: #222;
+            outline: none;
+        }
+
+        .search-bar input::placeholder {
+            color: #bbb;
+        }
+
+        /* Quick Transfer Card */
+        .transfer-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(20px) saturate(1.6);
+            -webkit-backdrop-filter: blur(20px) saturate(1.6);
+            border-radius: 22px;
+            padding: 28px 24px;
+            margin-bottom: 16px;
+            text-align: center;
+            box-shadow:
+                0 12px 40px rgba(0, 0, 0, 0.10),
+                inset 0 1px 0 rgba(255, 255, 255, 0.80);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+        }
+
+        .transfer-to {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 6px;
+        }
+
+        .transfer-recipient {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .transfer-recipient .mini-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .transfer-recipient span {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111;
+        }
+
+        .transfer-amount {
+            font-size: 48px;
+            font-weight: 900;
+            color: #0e0e0e;
+            letter-spacing: -2px;
+            margin-bottom: 6px;
+        }
+
+        .transfer-dots {
+            font-size: 18px;
+            color: #ccc;
+            letter-spacing: 6px;
+            margin-bottom: 18px;
+        }
+
+        .amount-bar {
+            height: 4px;
+            background: #e8e7e5;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 0;
+        }
+
+        .amount-bar-fill {
+            height: 100%;
+            width: 48%;
+            background: linear-gradient(90deg, #f05a28, #ff7040);
+            border-radius: 2px;
+        }
+
+        /* Quick amount chips */
+        .amount-chips {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            justify-content: center;
+        }
+
+        .chip {
+            padding: 9px 18px;
+            border-radius: 10px;
+            background: #e8e7e5;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            background: #ddd;
+        }
+
+        .chip.active {
+            background: #f05a28;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(240, 90, 40, 0.30);
+        }
+
+        /* Send button */
+        .send-btn {
+            display: flex;
+            width: 100%;
+            height: 58px;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 0;
+            position: relative;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+        }
+
+        .send-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Expiration dropdown */
+        .expiration-wrapper {
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .expiration-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #444;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .expiration-select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            color: #111;
+            background: #f9f9f9;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .expiration-select:focus {
+            border-color: #f05a28;
+        }
+
+        body.dark .expiration-wrapper {
+            background: #1e1e1e;
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: none;
+        }
+
+        body.dark .expiration-label {
+            color: #d1d5db;
+        }
+
+        body.dark .expiration-select {
+            background: #2a2a2a;
+            border-color: #444;
+            color: #fff;
+        }
+
+        .send-btn-label {
+            flex: 1;
+            background: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            border-radius: 16px 0 0 16px;
+        }
+
+        .send-btn-icon {
+            width: 58px;
+            background: #f05a28;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 0 16px 16px 0;
+        }
+
+        /* ══════════════════════════════
+       RECEIVED TAB
+    ══════════════════════════════ */
+        .summary-card {
+            background: linear-gradient(135deg, #00b887, #007a5a);
+            border-radius: 20px;
+            padding: 26px 24px;
+            margin-bottom: 24px;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 12px 36px rgba(0, 120, 80, 0.25);
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            pointer-events: none;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            opacity: 0.75;
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-amount {
+            font-size: 36px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+        }
+
+        .summary-sub {
+            font-size: 12px;
+            opacity: 0.65;
+        }
+
+        /* Filter chips */
+        .filter-chips {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .filter-chip {
+            padding: 7px 16px;
+            border-radius: 20px;
+            background: #e8e7e5;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-chip.active {
+            background: #f05a28;
+            color: #fff;
+        }
+
+        /* Transaction list */
+        .tx-list {
+            list-style: none;
+        }
+
+        .tx-row {
+            display: flex;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            gap: 14px;
+            cursor: pointer;
+            transition: background 0.15s;
+            border-radius: 12px;
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+        .tx-row:hover {
+            background: rgba(0, 0, 0, 0.025);
+        }
+
+        .tx-row:last-child {
+            border-bottom: none;
+        }
+
+        .tx-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .tx-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tx-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #111;
+            margin-bottom: 2px;
+        }
+
+        .tx-detail {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .tx-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .tx-amount {
+            font-size: 16px;
+            font-weight: 700;
+            color: #30d158;
+            margin-bottom: 2px;
+        }
+
+        .tx-amount.sent {
+            color: #ff3b30;
+        }
+
+        .tx-badge {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .badge-success {
+            background: rgba(48, 209, 88, 0.12);
+            color: #30d158;
+        }
+
+        .badge-pending {
+            background: rgba(255, 159, 10, 0.12);
+            color: #ff9f0a;
+        }
+
+        .tx-chevron {
+            color: #ccc;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        /* ══════════════════════════════
+       SCANNER TAB
+    ══════════════════════════════ */
+        .scanner-wrap {
+            position: relative;
+            background: #0a0a0a;
+            border-radius: 24px;
+            overflow: hidden;
+            aspect-ratio: 9 / 14;
+            max-height: 620px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scanner-wrap video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.85;
+        }
+
+        .scanner-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 20px 16px;
+            z-index: 10;
+        }
+
+        .scanner-close,
+        .scanner-torch {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #fff;
+            font-size: 18px;
+        }
+
+        .scanner-title {
+            color: #fff;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        /* QR Frame */
+        .qr-frame {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            z-index: 10;
+        }
+
+        .qr-corner {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+        }
+
+        .qr-corner::before,
+        .qr-corner::after {
+            content: '';
+            position: absolute;
+            background: #fff;
+            border-radius: 2px;
+        }
+
+        /* top-left */
+        .qr-corner.tl {
+            top: 0;
+            left: 0;
+        }
+
+        .qr-corner.tl::before {
+            top: 0;
+            left: 0;
+            width: 32px;
+            height: 4px;
+        }
+
+        .qr-corner.tl::after {
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 32px;
+        }
+
+        /* top-right */
+        .qr-corner.tr {
+            top: 0;
+            right: 0;
+        }
+
+        .qr-corner.tr::before {
+            top: 0;
+            right: 0;
+            width: 32px;
+            height: 4px;
+        }
+
+        .qr-corner.tr::after {
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 32px;
+        }
+
+        /* bottom-left */
+        .qr-corner.bl {
+            bottom: 0;
+            left: 0;
+        }
+
+        .qr-corner.bl::before {
+            bottom: 0;
+            left: 0;
+            width: 32px;
+            height: 4px;
+        }
+
+        .qr-corner.bl::after {
+            bottom: 0;
+            left: 0;
+            width: 4px;
+            height: 32px;
+        }
+
+        /* bottom-right */
+        .qr-corner.br {
+            bottom: 0;
+            right: 0;
+        }
+
+        .qr-corner.br::before {
+            bottom: 0;
+            right: 0;
+            width: 32px;
+            height: 4px;
+        }
+
+        .qr-corner.br::after {
+            bottom: 0;
+            right: 0;
+            width: 4px;
+            height: 32px;
+        }
+
+        /* scan line animation */
+        .scan-line {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(240, 90, 40, 0.9), transparent);
+            box-shadow: 0 0 12px rgba(240, 90, 40, 0.6);
+            border-radius: 1px;
+            animation: scanMove 2.4s ease-in-out infinite;
+        }
+
+        @keyframes scanMove {
+
+            0%,
+            100% {
+                top: 12px;
+            }
+
+            50% {
+                top: calc(100% - 12px);
+            }
+        }
+
+        .scanner-hint {
+            position: absolute;
+            bottom: 140px;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 13px;
+            z-index: 10;
+            text-align: center;
+        }
+
+        /* frosted bottom panel */
+        .scanner-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 16px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            border-radius: 18px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 0;
+            z-index: 10;
+        }
+
+        .scanner-opt {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 6px 0;
+        }
+
+        .scanner-divider {
+            width: 1px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.20);
+        }
+
+        .camera-fallback {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            text-align: center;
+            z-index: 10;
+            padding: 0 24px;
+            line-height: 1.6;
+        }
+
+        .camera-fallback svg {
+            display: block;
+            margin: 0 auto 12px;
+            opacity: 0.5;
+        }
+
+        .scanner-permission {
+            position: absolute;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.10);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.65);
+            z-index: 10;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══ NAV ══ -->
+    <nav>
+        <a class="logo" href="Trustpay dash.html">
+            <span class="logo-icon"></span>
+            TrustPay
+        </a>
+        <ul class="nav-links">
+            <li><a href="trustpay_wallet_v4.html" class="has-arrow">Wallet</a></li>
+            <li><a href="payments.html" class="has-arrow active-link">Payments</a></li>
+            <li><a href="trustpay_subscription_v3.html" class="has-arrow">Subscription</a></li>
+            <li><a href="trustpay_rewards_v4.html">Rewards</a></li>
+            <li><a href="aboutus.html">About us</a></li>
+        </ul>
+        <div class="nav-right">
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Theme">
+                <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+            <a href="index.html" class="btn-logout" title="Logout">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+            </a>
+        </div>
+    </nav>
+
+    <!-- ══ PAGE ══ -->
+    <main class="page-wrap">
+        <h1 class="page-title">Payments</h1>
+        <p class="page-subtitle">What would you like to do?</p>
+
+        <!-- TAB BAR -->
+        <div class="tab-bar">
+            <button class="tab-btn active" data-tab="send">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M4 16L16 4M16 4H6M16 4V14" />
+                </svg>
+                Send
+            </button>
+            <button class="tab-btn" data-tab="received">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M16 4L4 16M4 16H14M4 16V6" />
+                </svg>
+                Received
+            </button>
+            <button class="tab-btn" data-tab="scanner">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <rect x="3" y="3" width="5" height="5" />
+                    <rect x="12" y="3" width="5" height="5" />
+                    <rect x="3" y="12" width="5" height="5" />
+                    <path d="M12 12h5v5" />
+                </svg>
+                Scanner
+            </button>
+            <button class="tab-btn" data-tab="receiver">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M19 11H5m14 0l-4-4m4 4l-4 4"></path>
+                </svg>
+                Receiver Mode
+            </button>
+        </div>
+
+        <!-- ══════════════ SEND TAB ══════════════ -->
+        <div class="tab-panel active" id="panel-send">
+
+            <div class="section-label">
+                <h3>Recent Contacts</h3>
+                <a href="#">See all</a>
+            </div>
+
+            <div class="contacts-strip" id="contactsStrip">
+                <div class="contact-item selected" data-name="Arjun" data-initials="AK"
+                    data-color="linear-gradient(135deg,#667eea,#764ba2)">
+                    <div class="contact-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+                        AK
+                        <div class="online-dot"></div>
+                    </div>
+                    <span class="contact-name">Arjun</span>
+                    <span class="contact-amount">₹2,400</span>
+                </div>
+                <div class="contact-item" data-name="Priya" data-initials="PS"
+                    data-color="linear-gradient(135deg,#ff6b6b,#ee5a24)">
+                    <div class="contact-avatar" style="background:linear-gradient(135deg,#ff6b6b,#ee5a24)">PS</div>
+                    <span class="contact-name">Priya</span>
+                    <span class="contact-amount">₹800</span>
+                </div>
+                <div class="contact-item" data-name="Rahul" data-initials="RV"
+                    data-color="linear-gradient(135deg,#0abde3,#006266)">
+                    <div class="contact-avatar" style="background:linear-gradient(135deg,#0abde3,#006266)">RV</div>
+                    <span class="contact-name">Rahul</span>
+                    <span class="contact-amount">₹5,000</span>
+                </div>
+                <div class="contact-item" data-name="Meera" data-initials="MM"
+                    data-color="linear-gradient(135deg,#f9ca24,#f0932b)">
+                    <div class="contact-avatar" style="background:linear-gradient(135deg,#f9ca24,#f0932b)">MM</div>
+                    <span class="contact-name">Meera</span>
+                    <span class="contact-amount">₹1,200</span>
+                </div>
+                <div class="contact-item contact-add">
+                    <div class="contact-avatar">+</div>
+                    <span class="contact-name">Add New</span>
+                    <span class="contact-amount">&nbsp;</span>
+                </div>
+            </div>
+
+            <div class="search-bar">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="9" cy="9" r="6" />
+                    <path d="M13.5 13.5L18 18" />
+                </svg>
+                <input type="text" id="searchInput" placeholder="Search by name or phone number...">
+            </div>
+
+            <div class="section-label">
+                <h3>Quick Transfer</h3>
+            </div>
+
+            <div class="transfer-card">
+                <div class="transfer-to">Send to</div>
+                <div class="transfer-recipient">
+                    <div class="mini-avatar" id="recipientAvatar"
+                        style="background:linear-gradient(135deg,#667eea,#764ba2)">AK
+                    </div>
+                    <span id="recipientName">Arjun Kumar</span>
+                </div>
+                <div class="transfer-amount" id="transferAmount">₹ 2,400</div>
+                <div class="transfer-dots">····</div>
+                <div class="amount-bar">
+                    <div class="amount-bar-fill"></div>
+                </div>
+            </div>
+
+            <div class="amount-chips">
+                <button class="chip" data-amount="500">₹500</button>
+                <button class="chip" data-amount="1000">₹1,000</button>
+                <button class="chip active" data-amount="2500">₹2,500</button>
+                <button class="chip" data-amount="5000">₹5,000</button>
+            </div>
+
+            <div class="expiration-wrapper">
+                <div class="expiration-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    Expiration Time
+                </div>
+                <select id="expirationSelect" class="expiration-select">
+                    <option value="1">1 Minute</option>
+                    <option value="5">5 Minutes</option>
+                    <option value="15">15 Minutes</option>
+                    <option value="30">30 Minutes</option>
+                    <option value="60">1 Hour</option>
+                </select>
+            </div>
+
+            <div class="expiration-wrapper" style="margin-bottom: 24px;">
+                <div class="expiration-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                        </path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                    Restricted Spend Type
+                </div>
+                <select id="spendTypeSelect" class="expiration-select">
+                    <option value="Any">Any (Unrestricted)</option>
+                    <option value="Groceries">Groceries Only</option>
+                    <option value="Utilities">Utilities Only</option>
+                    <option value="Entertainment">Entertainment Only</option>
+                    <option value="Medical">Medical Only</option>
+                </select>
+            </div>
+
+            <div class="expiration-wrapper"
+                style="margin-bottom: 12px; border: 1px solid rgba(249, 115, 22, 0.2); background: rgba(249, 115, 22, 0.05);">
+                <label
+                    style="display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px; cursor:pointer;">
+                    <input type="checkbox" id="emergencyToggle" style="width:18px; height:18px; accent-color:#F97316;"
+                        onchange="document.getElementById('emergencyInputWrapper').style.display = this.checked ? 'block' : 'none'">
+                    Enable Emergency Access
+                </label>
+            </div>
+
+            <div class="expiration-wrapper" id="emergencyInputWrapper" style="display:none; margin-bottom: 24px;">
+                <div class="expiration-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    Trusted Contact Number
+                </div>
+                <input type="text" id="secondaryReceiverInput" placeholder="Enter recipient ID/phone"
+                    style="width:100%; padding:10px 12px; border:1px solid rgba(0,0,0,0.1); border-radius:10px; font-size:14px; background:#fff; font-family:'Inter', sans-serif;" />
+            </div>
+
+            <button class="send-btn" aria-label="Send Money">
+                <div class="send-btn-label">Send Money</div>
+                <div class="send-btn-icon">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M4 16L16 4M16 4H6M16 4V14" stroke="#fff" stroke-width="2.2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </div>
+            </button>
+        </div>
+
+        <!-- ══════════════ RECEIVED TAB ══════════════ -->
+        <div class="tab-panel" id="panel-received">
+
+            <div class="summary-card">
+                <div class="summary-label">Total Received</div>
+                <div class="summary-amount">₹8,520</div>
+                <div class="summary-sub">This month · 4 transactions</div>
+            </div>
+
+            <div class="filter-chips">
+                <button class="filter-chip active">All</button>
+                <button class="filter-chip">Received</button>
+                <button class="filter-chip">Sent</button>
+                <button class="filter-chip">Pending</button>
+            </div>
+
+            <ul class="tx-list" id="paymentTxList">
+                <li style="text-align:center; padding: 20px; color:#999; font-size:14px;">Loading transactions...</li>
+            </ul>
+        </div>
+
+        <!-- ══════════════ SCANNER TAB ══════════════ -->
+        <div class="tab-panel" id="panel-scanner">
+            <div class="scanner-wrap">
+                <video id="cameraFeed" autoplay playsinline muted></video>
+                <div class="camera-fallback" id="cameraFallback" style="display:none;">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="rgba(255,255,255,0.5)"
+                        stroke-width="2">
+                        <rect x="4" y="10" width="40" height="28" rx="4" />
+                        <circle cx="24" cy="24" r="8" />
+                        <circle cx="24" cy="24" r="3" />
+                    </svg>
+                    Camera access required to scan QR codes.<br>
+                    Please allow camera permission and reload.
+                </div>
+
+                <div class="scanner-header">
+                    <a href="payments.html" class="scanner-close">✕</a>
+                    <span class="scanner-title">Scan QR Code</span>
+                    <button class="scanner-torch" id="torchBtn">🔦</button>
+                </div>
+
+                <div class="scanner-permission" id="permBadge">🔒 Camera permission active</div>
+
+                <div class="qr-frame">
+                    <div class="qr-corner tl"></div>
+                    <div class="qr-corner tr"></div>
+                    <div class="qr-corner bl"></div>
+                    <div class="qr-corner br"></div>
+                    <div class="scan-line"></div>
+                </div>
+
+                <div class="scanner-hint">Align QR code within the frame</div>
+
+                <div class="scanner-panel">
+                    <div class="scanner-opt">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.5"
+                            stroke-linecap="round">
+                            <rect x="2" y="4" width="12" height="10" rx="2" />
+                            <path d="M5 4V3a3 3 0 0 1 6 0v1" />
+                        </svg>
+                        Enter UPI ID
+                    </div>
+                    <div class="scanner-divider"></div>
+                    <div class="scanner-opt">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.5"
+                            stroke-linecap="round">
+                            <rect x="2" y="2" width="12" height="12" rx="2" />
+                            <circle cx="6" cy="6" r="1.5" fill="#fff" stroke="none" />
+                            <path d="M2 11l3-3 2 2 3-4 4 5" />
+                        </svg>
+                        Upload from Gallery
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════ RECEIVER TAB ══════════════ -->
+        <div class="tab-panel" id="panel-receiver">
+            <div class="section-label" style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Incoming Payment Requests</h3>
+                <button onclick="fetchIncomingPayments()"
+                    style="background:var(--card-bg); border:1px solid var(--border-color); color:var(--text-color); padding:8px 16px; border-radius:12px; font-weight:600; font-size:13px; cursor:pointer; transition: background 0.2s;">Refresh
+                    List</button>
+            </div>
+
+            <div id="incomingTxList" style="margin-top:20px;">
+                <div class="rc-empty">
+                    <div class="rc-empty-icon">📥</div>
+                    <div class="rc-empty-title">Loading requests...</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal for Simulation -->
+    <div class="usage-modal-overlay" id="usageModal">
+        <div class="usage-modal">
+            <div class="um-header">Select Usage Category</div>
+            <div class="um-error" id="umError">❌ Usage does not match sender restriction</div>
+            <div class="um-options">
+                <button class="um-opt-btn" onclick="submitUsageSimulation('Utilities')">⚡ Utilities</button>
+                <button class="um-opt-btn" onclick="submitUsageSimulation('Groceries')">🛒 Groceries</button>
+                <button class="um-opt-btn" onclick="submitUsageSimulation('Medicine')">💊 Medicine</button>
+                <button class="um-opt-btn" onclick="submitUsageSimulation('Shopping')">🛍️ Shopping</button>
+                <button class="um-opt-btn" onclick="submitUsageSimulation('Entertainment')">🎬 Entertainment</button>
+            </div>
+            <button class="um-cancel" onclick="closeUsageModal()">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        // ══ TAB SWITCHING ══
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.tab-panel');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                panels.forEach(p => p.classList.remove('active'));
+                document.getElementById('panel-' + target).classList.add('active');
+
+                // Camera control
+                if (target === 'scanner') {
+                    startCamera();
+                } else {
+                    stopCamera();
+                }
+
+                if (target === 'receiver') {
+                    fetchIncomingPayments();
+                }
+            });
+        });
+
+        // ══ CONTACT SELECTION ══
+        const contacts = document.querySelectorAll('.contact-item:not(.contact-add)');
+        const recipientAvatar = document.getElementById('recipientAvatar');
+        const recipientName = document.getElementById('recipientName');
+        const fullNames = {
+            'Arjun': 'Arjun Kumar',
+            'Priya': 'Priya Sharma',
+            'Rahul': 'Rahul Verma',
+            'Meera': 'Meera Menon'
+        };
+
+        contacts.forEach(c => {
+            c.addEventListener('click', () => {
+                contacts.forEach(x => x.classList.remove('selected'));
+                c.classList.add('selected');
+
+                const name = c.dataset.name;
+                const initials = c.dataset.initials;
+                const color = c.dataset.color;
+
+                recipientAvatar.textContent = initials;
+                recipientAvatar.style.background = color;
+                recipientName.textContent = fullNames[name] || name;
+            });
+        });
+
+        // ══ SEARCH FILTER ══
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', () => {
+            const q = searchInput.value.toLowerCase();
+            const strip = document.getElementById('contactsStrip');
+            strip.querySelectorAll('.contact-item').forEach(item => {
+                const name = (item.dataset.name || '').toLowerCase();
+                if (item.classList.contains('contact-add')) {
+                    item.style.display = '';
+                    return;
+                }
+                item.style.display = name.includes(q) ? '' : 'none';
+            });
+        });
+
+        // ══ AMOUNT CHIPS ══
+        const chips = document.querySelectorAll('.chip');
+        const transferAmount = document.getElementById('transferAmount');
+        chips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                chips.forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                const val = parseInt(chip.dataset.amount).toLocaleString('en-IN');
+                transferAmount.textContent = '₹ ' + val;
+            });
+        });
+
+        // ══ FILTER CHIPS (Received) ══
+        const filterChips = document.querySelectorAll('.filter-chip');
+        filterChips.forEach(fc => {
+            fc.addEventListener('click', () => {
+                filterChips.forEach(c => c.classList.remove('active'));
+                fc.classList.add('active');
+            });
+        });
+
+        // ══ CAMERA / SCANNER ══
+        let cameraStream = null;
+        const video = document.getElementById('cameraFeed');
+        const fallback = document.getElementById('cameraFallback');
+        const permBadge = document.getElementById('permBadge');
+
+        async function startCamera() {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' }
+                });
+                video.srcObject = cameraStream;
+                video.style.display = 'block';
+                fallback.style.display = 'none';
+                permBadge.textContent = '🔒 Camera permission active';
+                permBadge.style.display = '';
+            } catch (err) {
+                video.style.display = 'none';
+                fallback.style.display = '';
+                permBadge.textContent = '⚠ Camera access denied';
+            }
+        }
+
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(t => t.stop());
+                cameraStream = null;
+                video.srcObject = null;
+            }
+        }
+    </script>
+
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            var isDark = document.body.classList.contains('dark');
+            localStorage.setItem('trustpay_theme', isDark ? 'dark' : 'light');
+            document.getElementById('theme-icon-moon').style.display = isDark ? 'none' : 'block';
+            document.getElementById('theme-icon-sun').style.display = isDark ? 'block' : 'none';
+        }
+
+        (function () {
+            var savedTheme = localStorage.getItem('trustpay_theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.body.classList.add('dark');
+                var moon = document.getElementById('theme-icon-moon');
+                var sun = document.getElementById('theme-icon-sun');
+                if (moon) moon.style.display = 'none';
+                if (sun) sun.style.display = 'block';
+            }
+        })();
+    </script>
+
+    <!-- Secure PIN UI -->
+    <style>
+        .trustpay-pin-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .trustpay-pin-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .trustpay-pin-modal {
+            background: #ffffff;
+            padding: 32px 24px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 320px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            transform: translateY(20px) scale(0.95);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .trustpay-pin-overlay.active .trustpay-pin-modal {
+            transform: translateY(0) scale(1);
+        }
+
+        body.dark .trustpay-pin-modal {
+            background: #1e293b;
+        }
+
+        .pin-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+
+        body.dark .pin-title {
+            color: #f8fafc;
+        }
+
+        .pin-desc {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 24px;
+        }
+
+        body.dark .pin-desc {
+            color: #94a3b8;
+        }
+
+        .pin-inputs {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .pin-input {
+            width: 50px;
+            height: 60px;
+            font-size: 28px;
+            text-align: center;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            outline: none;
+            background: transparent;
+            color: #1e293b;
+            transition: all 0.2s;
+        }
+
+        body.dark .pin-input {
+            border-color: #334155;
+            color: white;
+        }
+
+        .pin-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        .pin-error {
+            color: #ef4444;
+            font-size: 14px;
+            font-weight: 500;
+            min-height: 20px;
+            margin-bottom: 16px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .pin-error.show {
+            opacity: 1;
+        }
+
+        .pin-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .pin-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .pin-cancel {
+            background: transparent;
+            border: none;
+            color: #64748b;
+            margin-top: 16px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        body.dark .pin-cancel {
+            color: #94a3b8;
+        }
+    </style>
+
+    <div class="trustpay-pin-overlay" id="pinOverlay">
+        <div class="trustpay-pin-modal">
+            <h3 class="pin-title" id="pinTitle">Enter Payment PIN</h3>
+            <p class="pin-desc" id="pinDesc">Enter your 4-digit PIN to secure this transaction.</p>
+            <div class="pin-inputs" id="pinInputs">
+                <input type="password" maxlength="1" class="pin-input" pattern="[0-9]*" inputmode="numeric">
+                <input type="password" maxlength="1" class="pin-input" pattern="[0-9]*" inputmode="numeric">
+                <input type="password" maxlength="1" class="pin-input" pattern="[0-9]*" inputmode="numeric">
+                <input type="password" maxlength="1" class="pin-input" pattern="[0-9]*" inputmode="numeric">
+            </div>
+            <div class="pin-error" id="pinError">Incorrect PIN</div>
+            <button class="pin-btn" id="pinSubmitBtn">Verify & Send</button>
+            <button class="pin-cancel" id="pinCancelBtn">Cancel Transaction</button>
+        </div>
+    </div>
+
+    <!-- Secure PIN Logic -->
+    <script>
+        let isSetupMode = false;
+        let setupFirstPin = "";
+        let isErrorMode = false;
+
+        const pinOverlay = document.getElementById('pinOverlay');
+        const pinTitle = document.getElementById('pinTitle');
+        const pinDesc = document.getElementById('pinDesc');
+        const pinInputs = document.querySelectorAll('.pin-input');
+        const pinError = document.getElementById('pinError');
+        const pinSubmitBtn = document.getElementById('pinSubmitBtn');
+        const pinCancelBtn = document.getElementById('pinCancelBtn');
+
+        // Input Focus Management
+        pinInputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                if (e.target.value && index < 3) pinInputs[index + 1].focus();
+                pinError.classList.remove('show');
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    pinInputs[index - 1].focus();
+                }
+            });
+        });
+
+        function clearPins() {
+            pinInputs.forEach(input => input.value = '');
+            pinInputs[0].focus();
+        }
+
+        let pinResolve = null;
+
+        function openPinModal() {
+            return new Promise(async (resolve) => {
+                pinResolve = resolve;
+                clearPins();
+
+                pinSubmitBtn.disabled = true;
+                pinSubmitBtn.textContent = "Loading...";
+
+                try {
+                    const res = await fetch("http://localhost:3000/api/pin/status");
+                    const data = await res.json();
+
+                    if (!res.ok || data.error) {
+                        throw new Error(data.error || "Database or Server not ready.");
+                    }
+
+                    if (!data.hasPin) {
+                        isSetupMode = true;
+                        pinTitle.textContent = "Create Payment PIN";
+                        pinDesc.textContent = "Set a 4-digit PIN to secure your transactions.";
+                        pinSubmitBtn.textContent = "Continue";
+                    } else {
+                        isSetupMode = false;
+                        pinTitle.textContent = "Enter Payment PIN";
+                        pinDesc.textContent = "Enter your 4-digit PIN to securely authorize this transaction.";
+                        pinSubmitBtn.textContent = "Verify & Send";
+                    }
+                } catch (e) {
+                    console.error("Backend PIN Status check failed", e);
+                    isErrorMode = true;
+                    pinTitle.textContent = "Database Error";
+                    pinDesc.textContent = "Could not initialize security. Did you run the SQL script in Supabase?";
+                    pinSubmitBtn.textContent = "Close";
+                    pinError.textContent = "Security Connection Failed";
+                    pinError.classList.add('show');
+                } finally {
+                    pinSubmitBtn.disabled = false;
+                }
+
+                pinOverlay.classList.add('active');
+            });
+        }
+
+        function closePinModal(resolvedPin = null) {
+            pinOverlay.classList.remove('active');
+            pinError.classList.remove('show');
+            isSetupMode = false;
+            isErrorMode = false;
+            setupFirstPin = "";
+            if (pinResolve) {
+                // If cancelled resolvedPin is null, otherwise it contains the digits
+                pinResolve(resolvedPin);
+                pinResolve = null;
+            }
+        }
+
+        pinCancelBtn.addEventListener('click', () => closePinModal(null));
+
+        pinSubmitBtn.addEventListener('click', async () => {
+            if (isErrorMode) {
+                closePinModal(null);
+                return;
+            }
+
+            const enteredPin = Array.from(pinInputs).map(i => i.value).join('');
+            if (enteredPin.length < 4) {
+                pinError.textContent = "Please enter all 4 digits";
+                pinError.classList.add('show');
+                return;
+            }
+
+            if (isSetupMode) {
+                if (!setupFirstPin) {
+                    setupFirstPin = enteredPin;
+                    clearPins();
+                    pinTitle.textContent = "Confirm PIN";
+                    pinDesc.textContent = "Re-enter your 4-digit PIN to confirm.";
+                    pinSubmitBtn.textContent = "Save PIN";
+                } else {
+                    if (enteredPin === setupFirstPin) {
+                        // Contact Backend to setup PIN
+                        try {
+                            pinSubmitBtn.disabled = true;
+                            pinSubmitBtn.textContent = "Saving...";
+
+                            const res = await fetch("http://localhost:3000/api/pin/setup", {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ pin: enteredPin })
+                            });
+                            const data = await res.json();
+
+                            if (res.ok && data.success) {
+                                // Close and pass the raw pin to the wrapper logic
+                                closePinModal(enteredPin);
+                            } else {
+                                pinError.textContent = data.message || "Failed to setup PIN.";
+                                pinError.classList.add('show');
+                                setupFirstPin = "";
+                                clearPins();
+                                pinTitle.textContent = "Create Payment PIN";
+                                pinDesc.textContent = "Set a 4-digit PIN to secure your transactions.";
+                                pinSubmitBtn.textContent = "Continue";
+                            }
+                        } catch (e) {
+                            pinError.textContent = "Server error. Try again.";
+                            pinError.classList.add('show');
+                        } finally {
+                            pinSubmitBtn.disabled = false;
+                        }
+                    } else {
+                        pinError.textContent = "PINs do not match. Try again.";
+                        pinError.classList.add('show');
+                        setupFirstPin = "";
+                        clearPins();
+                        pinTitle.textContent = "Create Payment PIN";
+                        pinDesc.textContent = "Set a 4-digit PIN to secure your transactions.";
+                        pinSubmitBtn.textContent = "Continue";
+                    }
+                }
+            } else {
+                // Since this is verify mode, we do NOT fetch anything from localStorage.
+                // We instantly close the modal and pass the raw PIN back so it can be 
+                // injected securely into the /api/intent/create payload.
+                closePinModal(enteredPin);
+            }
+        });
+
+        // Wrapper function to initiate the process
+        window.verifyPinAndSend = async function (e) {
+            if (e && e.preventDefault) {
+                e.preventDefault();
+            }
+
+            // openPinModal resolves with the raw PIN string (or null if cancelled)
+            const enteredPin = await openPinModal();
+
+            if (enteredPin) {
+                console.log("PIN SUBMITTED TO BACKEND");
+                console.log("CALLING TRANSACTION");
+                console.log("TRANSACTION STARTED");
+                // Pass the strictly required PIN directly as a parameter
+                if (typeof window.executeTransaction === 'function') {
+                    window.executeTransaction(enteredPin);
+                } else {
+                    console.error("executeTransaction is not defined!");
+                }
+            }
+        };
+
+        // The core transaction logic abstracted into a modular function as requested
+        window.executeTransaction = async function (pinVal) {
+            const sendBtn = document.querySelector('.send-btn');
+            if (!sendBtn) return;
+
+            const btnLabel = sendBtn.querySelector('.send-btn-label');
+            const originalText = btnLabel.textContent;
+            const originalIconHTML = sendBtn.querySelector('.send-btn-icon').innerHTML;
+
+            try {
+                // User feedback: enter processing state
+                btnLabel.innerHTML = 'Broadcasting to Network...';
+                sendBtn.querySelector('.send-btn-icon').innerHTML = `
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <style>
+                            @keyframes spin { 100% { transform: rotate(360deg); } }
+                            .spinner { animation: spin 1s linear infinite; transform-origin: center; display: block; }
+                        </style>
+                        <path class="spinner" d="M21 12a9 9 0 11-6.219-8.56"></path>
+                    </svg>
+                `;
+                sendBtn.style.pointerEvents = 'none';
+
+                // Dynamically grab details from the UI
+                const amountStr = document.getElementById('transferAmount').textContent;
+                const parsedAmount = parseInt(amountStr.replace(/[^0-9]/g, ''), 10) || 2500;
+                const recipientName = document.getElementById('recipientName').textContent || "Arjun Kumar";
+                const expirationMinutes = parseInt(document.getElementById('expirationSelect').value, 10) || 5;
+                const spendType = document.getElementById('spendTypeSelect').value || "Any";
+
+                const emergencyEnabled = document.getElementById('emergencyToggle')?.checked || false;
+                const secondaryReceiver = document.getElementById('secondaryReceiverInput')?.value || "";
+
+                // Create the payload matching backend expectations, now STRICTLY requiring the PIN
+                const payload = {
+                    amount: parsedAmount,
+                    receiver: recipientName,
+                    pin: pinVal,
+                    expirationMinutes: expirationMinutes,
+                    spend_type: spendType,
+                    emergency_enabled: emergencyEnabled,
+                    secondary_receiver: secondaryReceiver
+                };
+
+                console.log('Dispatching intent to backend...', payload);
+
+                const response = await fetch('http://localhost:3000/api/intent/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    // The transaction is complete.
+                    console.log('Backend success!', data);
+
+                    // Format small hash like 0x123...abc
+                    const hash = data.transactionHash || '0x...';
+                    const shortHash = hash.slice(0, 10) + '...' + hash.slice(-4);
+
+                    // Show success message inside the button
+                    sendBtn.style.background = '#16A34A'; // Green background
+                    sendBtn.querySelector('.send-btn-icon').style.background = '#15803d'; // Darker green icon area
+                    btnLabel.style.background = '#16A34A';
+
+                    btnLabel.innerHTML = `
+                        <div style="display:flex; flex-direction:column; align-items:center; line-height:1.2;">
+                            <span style="font-size:14px;">✅ Payment verified on-chain</span>
+                            <span style="font-size:11px; opacity:0.8; font-family:monospace;">Tx: ${shortHash}</span>
+                        </div>
+                    `;
+
+                    sendBtn.querySelector('.send-btn-icon').innerHTML = `
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M4 11L8 15L16 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    `;
+
+                    // Reset after 4 seconds
+                    setTimeout(() => {
+                        sendBtn.style.background = '';
+                        sendBtn.querySelector('.send-btn-icon').style.background = '';
+                        btnLabel.style.background = '';
+                        btnLabel.textContent = originalText;
+                        sendBtn.querySelector('.send-btn-icon').innerHTML = originalIconHTML;
+                        sendBtn.style.pointerEvents = 'auto';
+                    }, 4000);
+
+                } else {
+                    throw new Error(data.message || 'Payment failed on-chain');
+                }
+
+            } catch (error) {
+                console.error('API Error:', error);
+
+                btnLabel.innerHTML = '❌ Transaction Failed';
+                sendBtn.style.background = '#DC2626'; // Red background
+                btnLabel.style.background = '#DC2626';
+                sendBtn.querySelector('.send-btn-icon').style.background = '#B91C1C';
+
+                sendBtn.querySelector('.send-btn-icon').innerHTML = `
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                `;
+
+                setTimeout(() => {
+                    sendBtn.style.background = '';
+                    btnLabel.style.background = '';
+                    sendBtn.querySelector('.send-btn-icon').style.background = '';
+                    btnLabel.textContent = originalText;
+                    sendBtn.querySelector('.send-btn-icon').innerHTML = originalIconHTML;
+                    sendBtn.style.pointerEvents = 'auto';
+                }, 3000);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const sendBtn = document.querySelector('.send-btn');
+
+            if (sendBtn) {
+                // Route click directly through the globally defined wrapper function
+                sendBtn.addEventListener('click', window.verifyPinAndSend);
+            }
+
+            // Fetch and render real transactions from backend
+            async function loadTransactions() {
+                const list = document.getElementById('paymentTxList');
+                if (!list) return;
+
+                try {
+                    const res = await fetch('http://localhost:3000/api/transactions');
+                    const data = await res.json();
+
+                    if (data.transactions && data.transactions.length > 0) {
+                        list.innerHTML = '';
+
+                        // We assume the current user is "default_user" based on the backend implementation
+                        const currentUser = "default_user";
+
+                        data.transactions.forEach(tx => {
+                            let name = 'Unknown';
+                            let status = tx.status || 'Success';
+                            let isIncoming = false;
+                            let isRefund = false;
+
+                            if (tx.sender === currentUser) {
+                                // I am the sender
+                                name = tx.receiver;
+                                if (status === 'EXPIRED') {
+                                    isRefund = true;
+                                    status = 'Refunded';
+                                }
+                            } else {
+                                // I am the receiver
+                                name = tx.sender;
+                                isIncoming = true;
+                                // If it expired before claiming, it's effectively invisible or just logged as missed
+                                if (status === 'EXPIRED') {
+                                    status = 'Missed';
+                                }
+                            }
+
+                            const initials = name.substring(0, 2).toUpperCase();
+                            const dateStr = new Date(tx.created_at || tx.expires_at).toLocaleString('en-IN', {
+                                month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                            });
+
+                            let amountHtml = '';
+                            if (isRefund) {
+                                amountHtml = `<div class="tx-amount received">+₹${Number(tx.amount).toLocaleString('en-IN')}</div>
+                                              <span class="tx-badge" style="color:#6b7280; font-size:11px;">↺ ${status}</span>`;
+                            } else if (isIncoming && status === 'COMPLETED') {
+                                amountHtml = `<div class="tx-amount received">+₹${Number(tx.amount).toLocaleString('en-IN')}</div>
+                                              <span class="tx-badge badge-success">✓ Received</span>`;
+                            } else if (isIncoming && status === 'PENDING') {
+                                amountHtml = `<div class="tx-amount received" style="color:#f59e0b;">+₹${Number(tx.amount).toLocaleString('en-IN')}</div>
+                                              <span class="tx-badge" style="color:#f59e0b;">⏳ Pending Claim</span>`;
+                            } else if (!isIncoming && status === 'COMPLETED') {
+                                amountHtml = `<div class="tx-amount sent">-₹${Number(tx.amount).toLocaleString('en-IN')}</div>
+                                              <span class="tx-badge badge-success">✓ Sent</span>`;
+                            } else if (!isIncoming && status === 'PENDING') {
+                                amountHtml = `<div class="tx-amount sent" style="color:#f59e0b;">-₹${Number(tx.amount).toLocaleString('en-IN')}</div>
+                                              <span class="tx-badge" style="color:#f59e0b;">⏳ Pending Claim</span>`;
+                            } else {
+                                amountHtml = `<div class="tx-amount sent">-₹${Number(tx.amount).toLocaleString('en-IN')}</div>
+                                              <span class="tx-badge badge-success">✓ ${status}</span>`;
+                            }
+
+                            const li = document.createElement('li');
+                            li.className = 'tx-row';
+                            li.innerHTML = `
+                                <div class="tx-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2)">${initials}</div>
+                                <div class="tx-info">
+                                    <div class="tx-name">${name}</div>
+                                    <div class="tx-detail" style="display:flex; align-items:center; gap:4px;">
+                                        ${isRefund ? 'Time Expired · ' + dateStr : 'Blockchain Tx · ' + dateStr}
+                                        <span style="font-size:10px; color:#16A34A; background:rgba(22,163,74,0.1); padding:2px 6px; border-radius:10px; font-weight:600;">✔ On-chain verified</span>
+                                    </div>
+                                </div>
+                                <div class="tx-right">
+                                    ${amountHtml}
+                                </div>
+                                <span class="tx-chevron">›</span>
+                            `;
+                            list.appendChild(li);
+                        });
+                    } else {
+                        list.innerHTML = '<li style="text-align:center; padding: 20px; color:#999; font-size:14px;">No transactions found.</li>';
+                    }
+                } catch (err) {
+                    console.error("Failed to load txs:", err);
+                    list.innerHTML = '<li style="text-align:center; padding: 20px; color:#DC2626; font-size:14px;">Error loading transactions.</li>';
+                }
+            }
+
+            // Optional: poll or call once on load
+            loadTransactions();
+        });
+
+        // ══ RECEIVER MODE LOGIC: NEW DESIGN ══
+        let currentSimulationIntent = null;
+        let currentSimulationReceiver = null;
+        let countdownIntervals = [];
+
+        window.fetchIncomingPayments = async function () {
+            const list = document.getElementById('incomingTxList');
+            if (!list) return;
+
+            // Clear existing timers
+            countdownIntervals.forEach(clearInterval);
+            countdownIntervals = [];
+
+            list.innerHTML = `
+                <div class="rc-empty">
+                    <div class="rc-empty-icon">⏳</div>
+                    <div class="rc-empty-title">Refreshing...</div>
+                </div>
+            `;
+
+            try {
+                const res = await fetch('http://localhost:3000/api/transactions');
+                const data = await res.json();
+
+                // Assuming currentUser is the one logging in, for demontsration we show all PENDING incoming.
+                const incoming = data.transactions && data.transactions.filter(tx => tx.status === 'PENDING');
+
+                if (!incoming || incoming.length === 0) {
+                    list.innerHTML = `
+                        <div class="rc-empty">
+                            <div class="rc-empty-icon">✨</div>
+                            <div class="rc-empty-title">No Incoming Requests</div>
+                            <div class="rc-empty-sub">Payments sent to you will appear here.</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '';
+                incoming.forEach(tx => {
+                    const mcc = tx.spend_type || 'Any';
+                    const expDate = new Date(tx.expires_at);
+                    const now = new Date();
+                    const isExpiredLocally = now > expDate;
+
+                    const badgeHtml = isExpiredLocally
+                        ? `<div class="rc-status-badge badge-expired">⚫ Expired</div>`
+                        : `<div class="rc-status-badge badge-pending">🟡 Pending</div>`;
+
+                    html += `
+                    <div class="receiver-card" id="card-${tx.intent_id}">
+                        <div class="rc-top">
+                            <div class="rc-amount-wrap">
+                                <div class="rc-amount">₹${Number(tx.amount).toLocaleString('en-IN')}</div>
+                                <div style="font-size: 13px; color: #6B7280; font-weight: 500;">Expected from ${tx.sender}</div>
+                            </div>
+                            ${badgeHtml}
+                        </div>
+                        
+                        <div class="rc-middle">
+                            <div class="rc-row">
+                                <span class="rc-label">Intent ID</span>
+                                <span class="rc-value" style="font-family:monospace; font-size:12px;">${tx.intent_id.substring(0, 10)}...</span>
+                            </div>
+                            
+                            <div class="rc-row">
+                                <span class="rc-label">Usage Rule</span>
+                                <div class="rc-restriction">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                    Restricted To: ${mcc}
+                                </div>
+                            </div>
+
+                            <div class="rc-row" style="${isExpiredLocally ? 'display:none;' : ''}">
+                                <span class="rc-label">Expires In</span>
+                                <span class="rc-timer" id="timer-${tx.intent_id}">--:--</span>
+                            </div>
+
+                            ${tx.emergency_enabled ? `
+                            <div class="rc-row">
+                                <span class="rc-label">Emergency Transfer</span>
+                                <span style="font-size:12px; font-weight:700; color:#F97316; background:rgba(249,115,22,0.1); padding:4px 8px; border-radius:6px;">Available</span>
+                            </div>
+                            ` : ''}
+                        </div>
+
+                        ${isExpiredLocally ? '' : `
+                        <div class="rc-bottom" id="actions-${tx.intent_id}">
+                            <button class="rc-btn rc-btn-primary" onclick="simulateUsage('${tx.intent_id}', '${tx.receiver}', '${mcc}')">Accept & Use as ${mcc}</button>
+                            <button class="rc-btn rc-btn-secondary" onclick="openUsageModal('${tx.intent_id}', '${tx.receiver}')">Attempt Different Usage</button>
+                        </div>
+                        `}
+
+                        ${!isExpiredLocally && tx.emergency_enabled ? `
+                        <div class="rc-bottom" id="emergency-${tx.intent_id}" style="margin-top:0;">
+                            <button class="rc-btn" style="flex:1; background:rgba(249,115,22,0.1); border:1px dashed #F97316; color:#D97706; font-size:13px;" onclick="transferEmergency('${tx.intent_id}', '${tx.receiver}')">Transfer to Trusted Contact</button>
+                        </div>
+                        ` : ''}
+                    </div>
+                    `;
+                });
+
+                list.innerHTML = html;
+
+                // Fire up timers
+                incoming.forEach(tx => {
+                    const expDate = new Date(tx.expires_at).getTime();
+                    const el = document.getElementById(`timer-${tx.intent_id}`);
+                    const actions = document.getElementById(`actions-${tx.intent_id}`);
+                    const card = document.getElementById(`card-${tx.intent_id}`);
+
+                    if (!el) return;
+
+                    const interval = setInterval(() => {
+                        const t = expDate - new Date().getTime();
+                        if (t <= 0) {
+                            clearInterval(interval);
+                            el.parentElement.style.display = 'none'; // Hide timer row
+                            if (actions) actions.style.display = 'none'; // Hide buttons
+
+                            // Transform badge
+                            const badge = card.querySelector('.rc-status-badge');
+                            if (badge) {
+                                badge.className = 'rc-status-badge badge-expired';
+                                badge.innerHTML = '⚫ Expired';
+                            }
+                        } else {
+                            const m = Math.floor((t % (1000 * 60 * 60)) / (1000 * 60));
+                            const s = Math.floor((t % (1000 * 60)) / 1000);
+                            el.innerHTML = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                        }
+                    }, 1000);
+
+                    countdownIntervals.push(interval);
+                });
+
+            } catch (e) {
+                list.innerHTML = `
+                    <div class="rc-empty">
+                        <div class="rc-empty-icon" style="color:#EF4444;">⚠️</div>
+                        <div class="rc-empty-title">Connection Error</div>
+                        <div class="rc-empty-sub">Could not load incoming requests.</div>
+                    </div>
+                `;
+            }
+        };
+
+        window.openUsageModal = function (intentId, receiver) {
+            currentSimulationIntent = intentId;
+            currentSimulationReceiver = receiver;
+            document.getElementById('umError').style.display = 'none';
+            document.getElementById('usageModal').classList.add('active');
+        }
+
+        window.closeUsageModal = function () {
+            document.getElementById('usageModal').classList.remove('active');
+            currentSimulationIntent = null;
+            currentSimulationReceiver = null;
+        }
+
+        window.submitUsageSimulation = function (intendedMcc) {
+            if (!currentSimulationIntent) return;
+            simulateUsage(currentSimulationIntent, currentSimulationReceiver, intendedMcc, true);
+        }
+
+        window.transferEmergency = async function (intentId, receiver) {
+            if (!confirm("Are you sure you want to transfer this intent to your trusted contact? You will lose access to these funds.")) return;
+
+            try {
+                const res = await fetch('http://localhost:3000/api/intent/emergency', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ intent_id: intentId, requester: receiver })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    alert('SUCCESS: Funds transferred to ' + data.newReceiver + '!\\nTxHash: ' + data.transactionHash);
+                    fetchIncomingPayments(); // Refresh list to remove it
+                } else {
+                    alert('FAILED: ' + data.message);
+                }
+            } catch (e) {
+                alert('ERROR: Network or Server error.');
+            }
+        };
+
+        window.simulateUsage = async function (intentId, receiver, intendedMcc, isFromModal = false) {
+            try {
+                const payload = {
+                    intent_id: intentId,
+                    receiver: receiver,
+                    intended_spend_type: intendedMcc
+                };
+
+                const res = await fetch('http://localhost:3000/api/intent/claim', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    if (isFromModal) {
+                        closeUsageModal();
+                    }
+
+                    // Transform card to success state
+                    const actionsContainer = document.getElementById(`actions-${intentId}`);
+                    if (actionsContainer) {
+                        actionsContainer.innerHTML = `
+                            <div style="width:100%; text-align:center; padding:12px; background:rgba(16,185,129,0.1); border-radius:12px; border:1px solid rgba(16,185,129,0.2);">
+                                <div style="font-weight:700; color:#059669; margin-bottom:4px;">✅ Payment Successfully Claimed</div>
+                                <div style="font-size:11px; color:#10B981; font-weight:600; font-family:monospace;">⛓️ On-chain Verified: ${data.transactionHash.substring(0, 10)}...</div>
+                            </div>
+                        `;
+                    }
+
+                    // Transform badge
+                    const card = document.getElementById(`card-${intentId}`);
+                    if (card) {
+                        const badge = card.querySelector('.rc-status-badge');
+                        if (badge) {
+                            badge.className = 'rc-status-badge badge-completed';
+                            badge.innerHTML = '🟢 Completed';
+                        }
+                    }
+
+                } else {
+                    if (isFromModal) {
+                        const errEl = document.getElementById('umError');
+                        errEl.style.display = 'block';
+                        errEl.innerHTML = `❌ ${data.message || 'Usage does not match restriction.'}`;
+                        // Shake animation logic could go here
+                    } else {
+                        alert('FAILED: ' + data.message);
+                    }
+                }
+            } catch (e) {
+                if (isFromModal) {
+                    const errEl = document.getElementById('umError');
+                    errEl.style.display = 'block';
+                    errEl.innerHTML = `❌ Network error. Please try again.`;
+                } else {
+                    alert('ERROR: API Failed.');
+                }
+            }
+        };
+    </script>
+    <script src="chatbot.js"></script>
+</body>
+
+</html>

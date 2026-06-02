@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="view-transition" content="same-origin" />
+  <title>TrustPay – Subscription</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #F1F3F5;
+      color: #111;
+      min-height: 100%;
+    }
+
+    /* ── NAV (exact match to wallet page) ── */
+    nav {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 52px;
+      background: rgba(235, 235, 235, 0.92);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #111;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 26px;
+      height: 26px;
+      background: #F97316;
+      flex-shrink: 0;
+      clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #444;
+      text-decoration: none;
+      transition: color .2s;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: #F97316;
+    }
+
+    .has-arrow::after {
+      content: " ▾";
+      font-size: 0.68rem;
+      opacity: .55;
+    }
+
+    .nav-right {
+      width: 120px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #444;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .theme-toggle:hover {
+      background: rgba(0, 0, 0, 0.05);
+      color: #F97316;
+    }
+
+    .theme-toggle svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #444;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+      margin-left: 8px;
+    }
+
+    .btn-logout:hover {
+      background: rgba(220, 38, 38, 0.1);
+      color: #dc2626;
+    }
+
+    .btn-logout svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Dark Theme */
+    body.dark {
+      background: #121212;
+      color: #eaeaea;
+    }
+
+    body.dark nav {
+      background: rgba(18, 18, 18, 0.92);
+      border-bottom-color: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Universal Dark Text Overrides */
+    body.dark h1,
+    body.dark h2,
+    body.dark h3,
+    body.dark h4,
+    body.dark h5,
+    body.dark h6,
+    body.dark p:not(.white-text):not(.tp-footer-note),
+    body.dark span:not(.logo-icon):not(.nav-logo-icon):not(.caret):not(.white-text):not(.hl-orange):not(.hl-black):not(.c-main):not(.c-sub):not(.tp-amount),
+    body.dark li,
+    body.dark td,
+    body.dark th {
+      color: #eaeaea !important;
+    }
+
+    body.dark .hl-orange {
+      color: #f05a28 !important;
+    }
+
+    body.dark .hl-black {
+      color: #eaeaea !important;
+    }
+
+    body.dark .card,
+    body.dark .stat-card,
+    body.dark .feature-card,
+    body.dark .pricing-card,
+    body.dark .history-card,
+    body.dark .account-switcher,
+    body.dark .reward-pill,
+    body.dark .plan-card {
+      background: #1e1e1e !important;
+      border-color: #333 !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    body.dark .inno-card h4,
+    body.dark .inno-card p {
+      color: #333 !important;
+    }
+
+    body.dark .logo {
+      color: #f3f4f6;
+    }
+
+    body.dark .nav-links a {
+      color: #d1d5db;
+    }
+
+    body.dark .nav-links a:hover {
+      color: #F97316;
+    }
+
+    body.dark .theme-toggle {
+      color: #d1d5db;
+    }
+
+    body.dark .theme-toggle:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #F97316;
+    }
+
+    body.dark .btn-logout {
+      color: #d1d5db;
+    }
+
+    body.dark .btn-logout:hover {
+      background: rgba(220, 38, 38, 0.15);
+      color: #ef4444;
+    }
+
+    /* ── PAGE ── */
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 64px 32px 80px;
+    }
+
+    .pricing-hero {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .pricing-hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 900;
+      color: #111;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .pricing-hero h1 span {
+      color: #F97316;
+    }
+
+    .pricing-hero p {
+      font-size: 0.95rem;
+      color: #6B7280;
+      line-height: 1.7;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* ── CARDS GRID ── */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    /* Base card */
+    .plan-card {
+      background: #fff;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 20px;
+      padding: 30px 26px 28px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .plan-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.10);
+    }
+
+    /* Orange-outlined cards */
+    .plan-card.orange-outline {
+      border: 1.5px solid rgba(249, 115, 22, .55);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, .08), 0 4px 20px rgba(249, 115, 22, .10);
+    }
+
+    .plan-card.orange-outline:hover {
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, .12), 0 10px 32px rgba(249, 115, 22, .14);
+    }
+
+    .plan-card.orange-outline::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #F97316, transparent);
+    }
+
+    .plan-name {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 7px;
+    }
+
+    .plan-desc {
+      font-size: 0.81rem;
+      color: #6B7280;
+      line-height: 1.6;
+      margin-bottom: 22px;
+      min-height: 42px;
+    }
+
+    /* Pricing */
+    .plan-old-price {
+      font-size: 0.92rem;
+      color: #9CA3AF;
+      text-decoration: line-through;
+      margin-bottom: 3px;
+    }
+
+    .plan-price-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+
+    .plan-currency {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+
+    .plan-amount {
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: #111;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .plan-period {
+      font-size: 0.76rem;
+      color: #9CA3AF;
+      margin-bottom: 3px;
+    }
+
+    .plan-billing {
+      font-size: 0.73rem;
+      color: #9CA3AF;
+      margin-bottom: 24px;
+    }
+
+    /* Commission (One-Time) */
+    .commission-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFF7ED;
+      border: 1.5px solid #FED7AA;
+      border-radius: 12px;
+      padding: 11px 18px;
+      margin-bottom: 7px;
+    }
+
+    .commission-pct {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: #F97316;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .commission-label .c-main {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #111;
+      line-height: 1.3;
+    }
+
+    .commission-label .c-sub {
+      font-size: 0.72rem;
+      color: #9CA3AF;
+      margin-top: 2px;
+    }
+
+    .commission-note {
+      font-size: 0.72rem;
+      color: #9CA3AF;
+      margin-bottom: 24px;
+    }
+
+    .plan-divider {
+      height: 1px;
+      background: #F3F4F6;
+      margin-bottom: 20px;
+    }
+
+    .plan-features-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #9CA3AF;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 13px;
+    }
+
+    .plan-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 28px;
+    }
+
+    .plan-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.83rem;
+      color: #374151;
+      line-height: 1.45;
+    }
+
+    .check-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .check-icon svg {
+      width: 10px;
+      height: 10px;
+    }
+
+    .check-gray {
+      background: #F3F4F6;
+    }
+
+    .check-orange {
+      background: rgba(249, 115, 22, .15);
+    }
+
+    .check-gray svg path {
+      stroke: #9CA3AF;
+    }
+
+    .check-orange svg path {
+      stroke: #F97316;
+    }
+
+    /* Buttons */
+    .btn-plan {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all .18s;
+      letter-spacing: .01em;
+      border: none;
+    }
+
+    .btn-default {
+      background: #F3F4F6;
+      color: #374151;
+    }
+
+    .btn-default:hover {
+      background: #E5E7EB;
+    }
+
+    .btn-orange {
+      background: #F97316;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(249, 115, 22, .30);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-orange::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 0 36px 36px;
+      border-color: transparent transparent rgba(0, 0, 0, .18) transparent;
+      border-bottom-right-radius: 12px;
+    }
+
+    .btn-orange:hover {
+      background: #EA580C;
+      box-shadow: 0 6px 22px rgba(249, 115, 22, .40);
+      transform: translateY(-1px);
+    }
+
+    .pricing-footer {
+      text-align: center;
+      margin-top: 44px;
+      font-size: 0.76rem;
+      color: #9CA3AF;
+      line-height: 1.7;
+    }
+
+    .pricing-footer a {
+      color: #F97316;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .pricing-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .plans-grid {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+        margin: 0 auto;
+      }
+
+      nav {
+        padding: 0 16px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="Trustpay dash.html">
+      <span class="logo-icon"></span>
+      TrustPay
+    </a>
+    <ul class="nav-links">
+      <li><a href="trustpay_wallet_v4.html" class="has-arrow">Wallet</a></li>
+      <li><a href="payments.html" class="has-arrow">Payments</a></li>
+      <li><a href="trustpay_subscription_v3.html" class="has-arrow active-link">Subscription</a></li>
+      <li><a href="trustpay_rewards_v4.html">Rewards</a></li>
+      <li><a href="aboutus.html">About us</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Theme">
+        <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+      <a href="index.html" class="btn-logout" title="Logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </a>
+    </div>
+  </nav>
+
+  <div class="page">
+
+    <div class="pricing-hero">
+      <h1>Simple, <span>flexible</span> pricing</h1>
+      <p>Choose the plan that fits your needs. From a single transaction to full enterprise control &mdash; pay only for
+        what you use.</p>
+    </div>
+
+    <div class="plans-grid">
+
+      <!-- ONE-TIME -->
+      <div class="plan-card">
+        <div class="plan-name">One-Time</div>
+        <div class="plan-desc">No subscription needed. Pay nothing upfront &mdash; we only take a small commission per
+          transaction.</div>
+        <div class="commission-badge">
+          <span class="commission-pct">0.5%</span>
+          <div class="commission-label">
+            <div class="c-main">per transaction</div>
+            <div class="c-sub">No monthly fee</div>
+          </div>
+        </div>
+        <div class="commission-note">e.g. &#8377;1,000 payment &rarr; only &#8377;5 commission</div>
+        <div class="plan-divider"></div>
+        <div class="plan-features-title">What&rsquo;s included</div>
+        <ul class="plan-features">
+          <li><span class="check-icon check-gray"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Single transaction processing</li>
+          <li><span class="check-icon check-gray"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>One-use QR code generation</li>
+          <li><span class="check-icon check-gray"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Instant payment confirmation</li>
+          <li><span class="check-icon check-gray"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Digital receipt via email &amp; SMS</li>
+          <li><span class="check-icon check-gray"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Basic fraud &amp; AML screening</li>
+          <li><span class="check-icon check-gray"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>UPI, wallet &amp; card support</li>
+          <li><span class="check-icon check-gray"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>256-bit bank-grade encryption</li>
+          <li><span class="check-icon check-gray"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Standard customer support</li>
+        </ul>
+        <button class="btn-plan btn-default">Get Started &mdash; Free</button>
+      </div>
+
+      <!-- PARENTAL -->
+      <div class="plan-card orange-outline">
+        <div class="plan-name">Parental</div>
+        <div class="plan-desc">Built for families. Full control over who spends what, with real-time oversight for
+          parents.</div>
+        <div class="plan-old-price">&#8377;799<span style="font-size:.75rem">/mo</span></div>
+        <div class="plan-price-row">
+          <span class="plan-currency">&#8377;</span>
+          <span class="plan-amount">499</span>
+        </div>
+        <div class="plan-period">per month</div>
+        <div class="plan-billing">Billed monthly &nbsp;&middot;&nbsp; Cancel anytime</div>
+        <div class="plan-divider"></div>
+        <div class="plan-features-title">What&rsquo;s included</div>
+        <ul class="plan-features">
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Up to 5 family member accounts</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Per-child spending limits &amp; controls</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Real-time transaction alerts for parents</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Joint &amp; individual wallet management</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Monthly family spending reports</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>QR payments for all family members</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Unlimited transactions (no commission)</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Bank-grade AML &amp; fraud protection</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>UPI, wallet, card &amp; net banking</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Priority customer support</li>
+        </ul>
+        <button class="btn-plan btn-orange">Get Started</button>
+      </div>
+
+      <!-- BUSINESS -->
+      <div class="plan-card orange-outline">
+        <div class="plan-name">Business</div>
+        <div class="plan-desc">Designed for organizations that need scale, compliance, and full API control.</div>
+        <div class="plan-old-price">&#8377;3,499<span style="font-size:.75rem">/mo</span></div>
+        <div class="plan-price-row">
+          <span class="plan-currency">&#8377;</span>
+          <span class="plan-amount">1,999</span>
+        </div>
+        <div class="plan-period">per month</div>
+        <div class="plan-billing">Billed monthly &nbsp;&middot;&nbsp; Cancel anytime</div>
+        <div class="plan-divider"></div>
+        <div class="plan-features-title">What&rsquo;s included</div>
+        <ul class="plan-features">
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Up to 50 user &amp; staff accounts</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Unlimited transactions (no commission)</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Business analytics dashboard</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>GST invoice auto-generation</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Bulk &amp; batch payment processing</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>REST API &amp; webhook integration</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Custom branded payment links</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Dedicated account manager</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Advanced fraud &amp; AML engine</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>RBI &amp; compliance audit reports</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>Multi-currency support</li>
+          <li><span class="check-icon check-orange"><svg viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></span>24/7 priority support &amp; SLA</li>
+        </ul>
+        <button class="btn-plan btn-orange">Contact Sales</button>
+      </div>
+
+    </div>
+
+    <div class="pricing-footer">
+      <p>All plans include 256-bit encryption and are RBI PAPG compliant.&nbsp;&nbsp;|&nbsp;&nbsp;<a href="#">View full
+          comparison</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="#">FAQs</a></p>
+      <p style="margin-top:5px">Prices are in Indian Rupees (&#8377;). GST applicable as per government norms.</p>
+    </div>
+
+  </div>
+  <script>
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      var isDark = document.body.classList.contains('dark');
+      localStorage.setItem('trustpay_theme', isDark ? 'dark' : 'light');
+      document.getElementById('theme-icon-moon').style.display = isDark ? 'none' : 'block';
+      document.getElementById('theme-icon-sun').style.display = isDark ? 'block' : 'none';
+    }
+
+    (function () {
+      var savedTheme = localStorage.getItem('trustpay_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.body.classList.add('dark');
+        var moon = document.getElementById('theme-icon-moon');
+        var sun = document.getElementById('theme-icon-sun');
+        if (moon) moon.style.display = 'none';
+        if (sun) sun.style.display = 'block';
+      }
+    })();
+  </script>
+  <script src="chatbot.js"></script>
+</body>
+
+</html>

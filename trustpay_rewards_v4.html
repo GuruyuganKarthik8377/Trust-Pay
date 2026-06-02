@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="view-transition" content="same-origin" />
+  <title>TrustPay – Rewards</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #F1F3F5;
+      color: #111;
+      min-height: 100%;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* Dark Theme */
+    body.dark {
+      background: #121212;
+      color: #eaeaea;
+    }
+
+    body.dark nav {
+      background: rgba(18, 18, 18, 0.92);
+      border-bottom-color: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Universal Dark Text Overrides */
+    body.dark h1,
+    body.dark h2,
+    body.dark h3,
+    body.dark h4,
+    body.dark h5,
+    body.dark h6,
+    body.dark p:not(.white-text):not(.tp-footer-note),
+    body.dark span:not(.logo-icon):not(.nav-logo-icon):not(.caret):not(.white-text):not(.hl-orange):not(.hl-black):not(.c-main):not(.c-sub):not(.tp-amount),
+    body.dark li,
+    body.dark td,
+    body.dark th {
+      color: #eaeaea !important;
+    }
+
+    body.dark .hl-orange {
+      color: #f05a28 !important;
+    }
+
+    body.dark .hl-black {
+      color: #eaeaea !important;
+    }
+
+    body.dark .logo {
+      color: #f3f4f6;
+    }
+
+    body.dark .nav-links a {
+      color: #d1d5db;
+    }
+
+    body.dark .nav-links a:hover,
+    body.dark .nav-links a.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #F97316;
+    }
+
+    body.dark .theme-toggle {
+      color: #d1d5db;
+    }
+
+    body.dark .theme-toggle:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #F97316;
+    }
+
+    body.dark .btn-logout {
+      color: #d1d5db;
+    }
+
+    body.dark .btn-logout:hover {
+      background: rgba(220, 38, 38, 0.15);
+      color: #ef4444;
+    }
+
+    body.dark .account-switcher,
+    body.dark .stat-card,
+    body.dark .card {
+      background: #1e1e1e;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    body.dark .page-title,
+    body.dark .stat-value,
+    body.dark .tp-amount,
+    body.dark .tp-earn-card h3,
+    body.dark .earn-main,
+    body.dark .reward-title,
+    body.dark .h-main {
+      color: #eaeaea;
+    }
+
+    body.dark .page-subtitle,
+    body.dark .stat-label,
+    body.dark .stat-sub,
+    body.dark .switcher-label,
+    body.dark .tp-label,
+    body.dark .tp-unit,
+    body.dark .tp-progress-label,
+    body.dark .tp-progress-caption,
+    body.dark .tp-footer-note,
+    body.dark .earn-tag,
+    body.dark .reward-meta,
+    body.dark .reward-equiv,
+    body.dark .redeem-info,
+    body.dark .h-meta {
+      color: #9CA3AF;
+    }
+
+    body.dark .switcher-tabs {
+      background: #2a2a2a;
+    }
+
+    body.dark .switcher-tab.active {
+      background: #3a3a3a;
+      color: #F97316;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    body.dark .reward-pill {
+      background: #2a2a2a;
+      border-color: #3f3f46;
+    }
+
+    body.dark .reward-pill:hover {
+      background: #3f3f46;
+      border-color: #F97316;
+    }
+
+    body.dark .earn-item,
+    body.dark .history-row {
+      border-bottom-color: #3f3f46;
+    }
+
+    nav {
+      background: #fff;
+      border-bottom: 1px solid #E5E7EB;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 62px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #111;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 26px;
+      height: 26px;
+      background: #F97316;
+      flex-shrink: 0;
+      clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #555;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      transition: background .15s, color .15s;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      background: #FFF7ED;
+      color: #F97316;
+    }
+
+    .nav-links a.active {
+      background: #FFF7ED;
+      color: #F97316;
+      font-weight: 700;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-bell {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #F3F4F6;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .nav-bell-dot {
+      position: absolute;
+      top: 6px;
+      right: 7px;
+      width: 8px;
+      height: 8px;
+      background: #F97316;
+      border-radius: 50%;
+      border: 2px solid #fff;
+    }
+
+    .nav-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F97316, #EA580C);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 32px 56px;
+    }
+
+    .page-header {
+      margin-bottom: 26px;
+    }
+
+    .page-title {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #111;
+    }
+
+    .page-subtitle {
+      font-size: 0.82rem;
+      color: #6B7280;
+      margin-top: 4px;
+    }
+
+    .account-switcher {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+      width: fit-content;
+    }
+
+    .switcher-label {
+      font-size: 0.78rem;
+      color: #9CA3AF;
+      font-weight: 500;
+    }
+
+    .switcher-tabs {
+      display: flex;
+      gap: 4px;
+      background: #F3F4F6;
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .switcher-tab {
+      border: none;
+      background: transparent;
+      padding: 6px 18px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #6B7280;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .2s;
+    }
+
+    .switcher-tab.active {
+      background: #fff;
+      color: #F97316;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.12);
+    }
+
+    .switcher-tab:hover:not(.active) {
+      color: #374151;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      padding: 14px 18px;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: #9CA3AF;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #111;
+    }
+
+    .stat-sub {
+      font-size: 0.7rem;
+      color: #6B7280;
+      margin-top: 2px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 22px;
+      align-items: flex-start;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+      padding: 22px 22px 20px;
+    }
+
+    .tp-balance-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #FFF7ED;
+      color: #C05621;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .tp-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #F97316;
+    }
+
+    .tp-label {
+      font-size: 0.8rem;
+      color: #6B7280;
+    }
+
+    .tp-amount-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin: 2px 0 10px;
+    }
+
+    .tp-amount {
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: #111;
+      letter-spacing: -0.03em;
+    }
+
+    .tp-unit {
+      font-size: 0.9rem;
+      color: #6B7280;
+    }
+
+    .tp-tier-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      transition: all .3s;
+    }
+
+    .tp-tier-chip.parental {
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+
+    .tp-tier-chip.business {
+      background: #F0FDF4;
+      color: #166534;
+    }
+
+    .tp-tier-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .tp-tier-chip.parental .tp-tier-dot {
+      background: #3B82F6;
+    }
+
+    .tp-tier-chip.business .tp-tier-dot {
+      background: #22C55E;
+    }
+
+    .tp-progress-label {
+      font-size: 0.74rem;
+      color: #6B7280;
+      margin-bottom: 6px;
+    }
+
+    .tp-progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .tp-progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #F97316, #EA580C);
+      transition: width .5s ease;
+    }
+
+    .tp-progress-caption {
+      font-size: 0.72rem;
+      color: #9CA3AF;
+    }
+
+    .earn-rate-chip {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FFF7ED, #FFEDD5);
+      border: 1px solid #FED7AA;
+      font-size: 0.76rem;
+      color: #9A3412;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tp-footer-note {
+      margin-top: 14px;
+      font-size: 0.72rem;
+      color: #9CA3AF;
+      line-height: 1.6;
+    }
+
+    .tp-earn-card {
+      margin-top: 16px;
+    }
+
+    .tp-earn-card h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 12px;
+    }
+
+    .earn-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .earn-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #F3F4F6;
+    }
+
+    .earn-item:last-child {
+      border-bottom: none;
+    }
+
+    .earn-main {
+      font-size: 0.82rem;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .earn-tag {
+      font-size: 0.68rem;
+      color: #9CA3AF;
+      margin-top: 2px;
+    }
+
+    .earn-value {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #10B981;
+      white-space: nowrap;
+    }
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .redeem-card h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 4px;
+    }
+
+    .redeem-sub {
+      font-size: 0.78rem;
+      color: #6B7280;
+      margin-bottom: 14px;
+    }
+
+    .reward-section {
+      display: none;
+    }
+
+    .reward-section.visible {
+      display: block;
+    }
+
+    .reward-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .reward-pill {
+      padding: 14px 12px 12px;
+      border-radius: 14px;
+      border: 1.5px solid #E5E7EB;
+      background: #F9FAFB;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color .15s, background .15s, transform .15s, box-shadow .15s;
+    }
+
+    .reward-pill:hover {
+      border-color: #F97316;
+      background: #FFF7ED;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.14);
+    }
+
+    .reward-title {
+      font-weight: 600;
+      color: #111827;
+      font-size: 0.8rem;
+    }
+
+    .reward-meta {
+      font-size: 0.7rem;
+      color: #6B7280;
+    }
+
+    .reward-cost {
+      font-size: 0.74rem;
+      color: #F97316;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .reward-equiv {
+      font-size: 0.67rem;
+      color: #9CA3AF;
+    }
+
+    .redeem-info {
+      font-size: 0.72rem;
+      color: #9CA3AF;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .history-card h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #F3F4F6;
+    }
+
+    .history-row:last-child {
+      border-bottom: none;
+    }
+
+    .h-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .h-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .h-dot.earn {
+      background: #22C55E;
+    }
+
+    .h-dot.spend {
+      background: #EF4444;
+    }
+
+    .h-main {
+      font-size: 0.8rem;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .h-meta {
+      color: #9CA3AF;
+      font-size: 0.7rem;
+      margin-top: 1px;
+    }
+
+    .h-points.plus {
+      color: #16A34A;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .h-points.minus {
+      color: #DC2626;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .reward-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .reward-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page {
+        padding: 16px 14px 40px;
+      }
+
+      nav {
+        padding: 0 16px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      color: #6B7280;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .theme-toggle:hover {
+      background: rgba(0, 0, 0, 0.05);
+      color: #F97316;
+    }
+
+    .theme-toggle svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #444;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+      margin-left: 8px;
+    }
+
+    .btn-logout:hover {
+      background: rgba(220, 38, 38, 0.1);
+      color: #dc2626;
+    }
+
+    .btn-logout svg {
+      width: 18px;
+      height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="Trustpay dash.html">
+      <span class="logo-icon"></span>
+      TrustPay
+    </a>
+    <ul class="nav-links">
+      <li><a href="trustpay_wallet_v4.html">Wallet</a></li>
+      <li><a href="payments.html">Payments</a></li>
+      <li><a href="trustpay_subscription_v3.html">Subscription</a></li>
+      <li><a href="trustpay_rewards_v4.html" class="active">Rewards</a></li>
+      <li><a href="aboutus.html">About us</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Theme">
+        <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+      <a href="index.html" class="btn-logout" title="Logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </a>
+    </div>
+  </nav>
+
+  <div class="page">
+    <div class="page-header">
+      <div class="page-title">Tpoints Rewards</div>
+      <div class="page-subtitle">Earn 5 Tpoints for every &#8377;1,000 transaction &mdash; available on Parental and
+        Business plans.</div>
+    </div>
+
+    <div class="account-switcher">
+      <span class="switcher-label">Viewing as:</span>
+      <div class="switcher-tabs">
+        <button class="switcher-tab active" id="tab-parent" onclick="switchAccount('parent')">Parental</button>
+        <button class="switcher-tab" id="tab-org" onclick="switchAccount('org')">Organization</button>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Earned</div>
+        <div class="stat-value" id="stat-earned">6,200</div>
+        <div class="stat-sub">Tpoints lifetime</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Current Balance</div>
+        <div class="stat-value" id="stat-balance">4,250</div>
+        <div class="stat-sub">Available to redeem</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Redeemed</div>
+        <div class="stat-value" id="stat-redeemed">1,950</div>
+        <div class="stat-sub">Tpoints used so far</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="left-column">
+        <div class="card tp-balance-card">
+          <div class="tp-badge"><span class="tp-badge-dot"></span>Trust points balance</div>
+          <div class="tp-label">Current Tpoints</div>
+          <div class="tp-amount-row">
+            <span class="tp-amount" id="balance-amount">4,250</span>
+            <span class="tp-unit">Tpoints</span>
+          </div>
+          <div class="tp-tier-chip parental" id="tier-chip">
+            <span class="tp-tier-dot"></span>
+            <span id="tier-label">Parental tier</span>
+          </div>
+          <div class="tp-progress-label" id="progress-label">You are 1,750 Tpoints away from Business upgrade benefits.
+          </div>
+          <div class="tp-progress-bar">
+            <div class="tp-progress-fill" id="progress-fill" style="width:70.8%"></div>
+          </div>
+          <div class="tp-progress-caption" id="progress-caption">Reach 6,000 Tpoints to unlock Business-equivalent
+            rewards for 1 month.</div>
+          <div class="earn-rate-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#EA580C">
+              <path
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+            </svg>
+            <span id="earn-rate-text">Earn rate: 5 Tpoints per &#8377;1,000 transaction</span>
+          </div>
+          <p class="tp-footer-note">Tpoints are earned only on <strong>Parental</strong> and <strong>Business</strong>
+            subscriptions. One-time users can view rewards and redeem via gift links but do not earn points.</p>
+        </div>
+
+        <div class="card tp-earn-card">
+          <h3 id="earn-title">How you earn Tpoints (Parental)</h3>
+          <ul class="earn-list" id="earn-list-parental">
+            <li class="earn-item">
+              <div>
+                <div class="earn-main">Parental plan renewal</div>
+                <div class="earn-tag">Every successful monthly renewal</div>
+              </div>
+              <div class="earn-value">+250</div>
+            </li>
+            <li class="earn-item">
+              <div>
+                <div class="earn-main">Family transactions</div>
+                <div class="earn-tag">5 Tpoints per &#8377;1,000 spent</div>
+              </div>
+              <div class="earn-value">+5 / &#8377;1k</div>
+            </li>
+            <li class="earn-item">
+              <div>
+                <div class="earn-main">On-time bill payments</div>
+                <div class="earn-tag">Paid 3 days before due date</div>
+              </div>
+              <div class="earn-value">+25</div>
+            </li>
+            <li class="earn-item">
+              <div>
+                <div class="earn-main">Referral bonus</div>
+                <div class="earn-tag">When a friend joins Parental plan</div>
+              </div>
+              <div class="earn-value">+150</div>
+            </li>
+            <li class="earn-item">
+              <div>
+                <div class="earn-main">Monthly streak bonus</div>
+                <div class="earn-tag">3 months continuous subscription</div>
+              </div>
+              <div class="earn-value">+100</div>
+            </li>
+          </ul>
+          <ul class="earn-list" id="earn-list-org" style="display:none">
+            <li class="earn-item">
+              <div>
+                <div class="earn-main">Business plan renewal</div>
+                <div class="earn-tag">Every successful monthly billing</div>
+              </div>
+              <div class="earn-value">+750</div>
+            </li>
+            <li class="earn-item">
+              <div>
+                <div class="earn-main">Organization transactions</div>
+                <div class="earn-tag">5 Tpoints per &#8377;1,000 processed</div>
+              </div>
+              <div class="earn-value">+5 / &#8377;1k</div>
+            </li>
+            <li class="earn-item">
+              <div>
+                <div class="earn-main">Bulk payment bonus</div>
+                <div class="earn-tag">Per &#8377;1,00,000 in a single cycle</div>
+              </div>
+              <div class="earn-value">+500</div>
+            </li>
+            <li class="earn-item">
+              <div>
+                <div class="earn-main">On-time payroll processing</div>
+                <div class="earn-tag">All employees paid on schedule</div>
+              </div>
+              <div class="earn-value">+75</div>
+            </li>
+            <li class="earn-item">
+              <div>
+                <div class="earn-main">Annual plan bonus</div>
+                <div class="earn-tag">Switching to yearly billing</div>
+              </div>
+              <div class="earn-value">+2,000</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="right-column">
+        <div class="card redeem-card">
+          <h3>Redeem your Tpoints</h3>
+          <p class="redeem-sub" id="redeem-sub">Parental rewards unlock powerful family features. Costs reflect the 5
+            Tpoints = &#8377;1,000 earn rate.</p>
+
+          <div class="reward-section visible" id="section-parental">
+            <div class="reward-grid">
+              <div class="reward-pill"><span class="reward-title">Extra child account</span><span
+                  class="reward-meta">Valid for 1 month</span><span class="reward-cost">50 Tpoints</span><span
+                  class="reward-equiv">&#8776; &#8377;10,000 txn value</span></div>
+              <div class="reward-pill"><span class="reward-title">Screen-time reports</span><span
+                  class="reward-meta">Detailed weekly insights</span><span class="reward-cost">35 Tpoints</span><span
+                  class="reward-equiv">&#8776; &#8377;7,000 txn value</span></div>
+              <div class="reward-pill"><span class="reward-title">Spend alerts pack</span><span
+                  class="reward-meta">Real-time SMS for all kids</span><span class="reward-cost">25 Tpoints</span><span
+                  class="reward-equiv">&#8776; &#8377;5,000 txn value</span></div>
+              <div class="reward-pill"><span class="reward-title">Education cashback</span><span class="reward-meta">Up
+                  to &#8377;250 on school fees</span><span class="reward-cost">75 Tpoints</span><span
+                  class="reward-equiv">&#8776; &#8377;15,000 txn value</span></div>
+              <div class="reward-pill"><span class="reward-title">Priority support</span><span
+                  class="reward-meta">Skip-the-queue for 30 days</span><span class="reward-cost">30 Tpoints</span><span
+                  class="reward-equiv">&#8776; &#8377;6,000 txn value</span></div>
+              <div class="reward-pill"><span class="reward-title">Family insights PDF</span><span
+                  class="reward-meta">Monthly expense breakdown</span><span class="reward-cost">20 Tpoints</span><span
+                  class="reward-equiv">&#8776; &#8377;4,000 txn value</span></div>
+            </div>
+            <p class="redeem-info">All Parental rewards scale to the 5 Tpoints / &#8377;1,000 earn rate. One-time users
+              may only redeem via gift links.</p>
+          </div>
+
+          <div class="reward-section" id="section-org">
+            <div class="reward-grid">
+              <div class="reward-pill"><span class="reward-title">Extra sub-account</span><span class="reward-meta">1
+                  additional org user, 1 month</span><span class="reward-cost">100 Tpoints</span><span
+                  class="reward-equiv">&#8776; &#8377;20,000 txn value</span></div>
+              <div class="reward-pill"><span class="reward-title">Analytics dashboard</span><span
+                  class="reward-meta">Advanced org spending reports</span><span class="reward-cost">75
+                  Tpoints</span><span class="reward-equiv">&#8776; &#8377;15,000 txn value</span></div>
+              <div class="reward-pill"><span class="reward-title">Payroll fast-track</span><span
+                  class="reward-meta">Priority payroll processing</span><span class="reward-cost">50 Tpoints</span><span
+                  class="reward-equiv">&#8776; &#8377;10,000 txn value</span></div>
+              <div class="reward-pill"><span class="reward-title">Fraud shield boost</span><span
+                  class="reward-meta">Enhanced monitoring for 30 days</span><span class="reward-cost">60
+                  Tpoints</span><span class="reward-equiv">&#8776; &#8377;12,000 txn value</span></div>
+              <div class="reward-pill"><span class="reward-title">Tax report export</span><span
+                  class="reward-meta">GST-ready quarterly export</span><span class="reward-cost">40 Tpoints</span><span
+                  class="reward-equiv">&#8776; &#8377;8,000 txn value</span></div>
+              <div class="reward-pill"><span class="reward-title">Dedicated account mgr</span><span
+                  class="reward-meta">1 month dedicated support</span><span class="reward-cost">150 Tpoints</span><span
+                  class="reward-equiv">&#8776; &#8377;30,000 txn value</span></div>
+            </div>
+            <p class="redeem-info">Organization rewards reflect higher transaction volumes at the same 5 Tpoints /
+              &#8377;1,000 earn rate.</p>
+          </div>
+        </div>
+
+        <div class="card history-card">
+          <h3>Recent Tpoints activity</h3>
+          <ul class="history-list" id="history-parental">
+            <li class="history-row">
+              <div class="h-left"><span class="h-dot earn"></span>
+                <div>
+                  <div class="h-main">Family transaction &mdash; &#8377;10,000</div>
+                  <div class="h-meta">Today &middot; Parental wallet</div>
+                </div>
+              </div>
+              <div class="h-points plus">+50</div>
+            </li>
+            <li class="history-row">
+              <div class="h-left"><span class="h-dot earn"></span>
+                <div>
+                  <div class="h-main">Parental plan renewed</div>
+                  <div class="h-meta">3 days ago &middot; Subscription</div>
+                </div>
+              </div>
+              <div class="h-points plus">+250</div>
+            </li>
+            <li class="history-row">
+              <div class="h-left"><span class="h-dot spend"></span>
+                <div>
+                  <div class="h-main">Redeemed: Extra child account</div>
+                  <div class="h-meta">1 week ago &middot; Reward</div>
+                </div>
+              </div>
+              <div class="h-points minus">-50</div>
+            </li>
+            <li class="history-row">
+              <div class="h-left"><span class="h-dot earn"></span>
+                <div>
+                  <div class="h-main">On-time bill payment</div>
+                  <div class="h-meta">2 weeks ago &middot; Utilities</div>
+                </div>
+              </div>
+              <div class="h-points plus">+25</div>
+            </li>
+            <li class="history-row">
+              <div class="h-left"><span class="h-dot earn"></span>
+                <div>
+                  <div class="h-main">Family transaction &mdash; &#8377;5,000</div>
+                  <div class="h-meta">2 weeks ago &middot; Parental wallet</div>
+                </div>
+              </div>
+              <div class="h-points plus">+25</div>
+            </li>
+          </ul>
+          <ul class="history-list" id="history-org" style="display:none">
+            <li class="history-row">
+              <div class="h-left"><span class="h-dot earn"></span>
+                <div>
+                  <div class="h-main">Org transaction &mdash; &#8377;50,000</div>
+                  <div class="h-meta">Today &middot; Organization wallet</div>
+                </div>
+              </div>
+              <div class="h-points plus">+250</div>
+            </li>
+            <li class="history-row">
+              <div class="h-left"><span class="h-dot earn"></span>
+                <div>
+                  <div class="h-main">Business plan renewed</div>
+                  <div class="h-meta">5 days ago &middot; Subscription</div>
+                </div>
+              </div>
+              <div class="h-points plus">+750</div>
+            </li>
+            <li class="history-row">
+              <div class="h-left"><span class="h-dot spend"></span>
+                <div>
+                  <div class="h-main">Redeemed: Analytics dashboard</div>
+                  <div class="h-meta">1 week ago &middot; Reward</div>
+                </div>
+              </div>
+              <div class="h-points minus">-75</div>
+            </li>
+            <li class="history-row">
+              <div class="h-left"><span class="h-dot earn"></span>
+                <div>
+                  <div class="h-main">On-time payroll processing</div>
+                  <div class="h-meta">2 weeks ago &middot; Payroll</div>
+                </div>
+              </div>
+              <div class="h-points plus">+75</div>
+            </li>
+            <li class="history-row">
+              <div class="h-left"><span class="h-dot earn"></span>
+                <div>
+                  <div class="h-main">Bulk payment bonus</div>
+                  <div class="h-meta">3 weeks ago &middot; Bulk cycle</div>
+                </div>
+              </div>
+              <div class="h-points plus">+500</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var data = {
+      parent: {
+        balance: '4,250', earned: '6,200', redeemed: '1,950',
+        tierClass: 'parental', tierLabel: 'Parental tier',
+        progressWidth: '70.8%',
+        progressLabel: 'You are 1,750 Tpoints away from Business upgrade benefits.',
+        progressCaption: 'Reach 6,000 Tpoints to unlock Business-equivalent rewards for 1 month.',
+        earnRate: 'Earn rate: 5 Tpoints per ₹1,000 transaction',
+        earnTitle: 'How you earn Tpoints (Parental)',
+        redeemSub: 'Parental rewards unlock powerful family features. Costs reflect the 5 Tpoints = ₹1,000 earn rate.'
+      },
+      org: {
+        balance: '12,800', earned: '21,500', redeemed: '8,700',
+        tierClass: 'business', tierLabel: 'Business tier',
+        progressWidth: '100%',
+        progressLabel: 'Business tier reached — all Business rewards are unlocked.',
+        progressCaption: 'Maintain an active Business plan to keep tier benefits.',
+        earnRate: 'Earn rate: 5 Tpoints per ₹1,000 transaction',
+        earnTitle: 'How you earn Tpoints (Organization)',
+        redeemSub: 'Organization rewards for higher transaction volumes. Same earn rate: 5 Tpoints = ₹1,000 processed.'
+      }
+    };
+
+    function switchAccount(type) {
+      var d = data[type];
+      document.getElementById('tab-parent').classList.toggle('active', type === 'parent');
+      document.getElementById('tab-org').classList.toggle('active', type === 'org');
+      document.getElementById('stat-balance').textContent = d.balance;
+      document.getElementById('stat-earned').textContent = d.earned;
+      document.getElementById('stat-redeemed').textContent = d.redeemed;
+      document.getElementById('balance-amount').textContent = d.balance;
+      var chip = document.getElementById('tier-chip');
+      chip.className = 'tp-tier-chip ' + d.tierClass;
+      document.getElementById('tier-label').textContent = d.tierLabel;
+      document.getElementById('progress-label').textContent = d.progressLabel;
+      document.getElementById('progress-fill').style.width = d.progressWidth;
+      document.getElementById('progress-caption').textContent = d.progressCaption;
+      document.getElementById('earn-rate-text').textContent = d.earnRate;
+      document.getElementById('earn-title').textContent = d.earnTitle;
+      document.getElementById('earn-list-parental').style.display = type === 'parent' ? 'flex' : 'none';
+      document.getElementById('earn-list-org').style.display = type === 'org' ? 'flex' : 'none';
+      document.getElementById('redeem-sub').textContent = d.redeemSub;
+      document.getElementById('section-parental').classList.toggle('visible', type === 'parent');
+      document.getElementById('section-org').classList.toggle('visible', type === 'org');
+      document.getElementById('history-parental').style.display = type === 'parent' ? 'flex' : 'none';
+      document.getElementById('history-org').style.display = type === 'org' ? 'flex' : 'none';
+    }
+  </script>
+
+  </script>
+
+  <script>
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark');
+      localStorage.setItem('trustpay_theme', isDark ? 'dark' : 'light');
+      updateThemeIcon();
+    }
+    function updateThemeIcon() {
+      const isDark = document.body.classList.contains('dark');
+      document.getElementById('theme-icon-moon').style.display = isDark ? 'none' : 'block';
+      document.getElementById('theme-icon-sun').style.display = isDark ? 'block' : 'none';
+    }
+    (function () {
+      const savedTheme = localStorage.getItem('trustpay_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.body.classList.add('dark');
+      }
+      window.addEventListener('DOMContentLoaded', updateThemeIcon);
+    })();
+  </script>
+
+  <script src="chatbot.js"></script>
+</body>
+
+</html>

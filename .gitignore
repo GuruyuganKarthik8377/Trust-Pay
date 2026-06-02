@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+package-lock.json
+jspm_packages/
+web_modules/
+
+# Environment configurations and secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*
+!.env.example
+
+# Hardhat build artifacts and cache
+artifacts/
+cache/
+typechain/
+typechain-types/
+coverage/
+coverage.json
+*.db
+
+# Hardhat/JS logs and temporary files
+*.log
+logs/
+pids/
+lib-cov/
+apr-valgrind/
+
+# Local deployment outputs and text files
+compile_out.txt
+contract_address.txt
+deploy_out.txt
+err.txt
+my_address.txt
+out.txt
+
+# System-specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Supabase Local Development Temps
+supabase/.temp/
